@@ -35,18 +35,15 @@ KERNELS = [
 
 OUT.mkdir(parents=True, exist_ok=True)
 
-out_prefix = "acl_kleidiai"
 failed = []
 
 for asm in sorted(KERNELS):
-    # Derive output name: path under kleidiai with / -> _, dropping .S
-    rel = asm.relative_to(KLEIDIAI.parent)
-    K = str(rel).replace("/", "_").removesuffix(".S")
+    K = f"acl_{asm.stem}"
 
     arch = "armv8-a+sve" if "sve" in asm.name else "armv8-a+simd"
 
     tmp_o = "/tmp/acl.o"
-    out_s = OUT / f"{out_prefix}_{K}.dis.s"
+    out_s = OUT / f"{K}.dis.s"
 
     # Compile
     compile_cmd = [
@@ -59,7 +56,7 @@ for asm in sorted(KERNELS):
         "-o", tmp_o,
     ]
     if subprocess.run(compile_cmd, stderr=subprocess.DEVNULL).returncode != 0:
-        print(f"FAIL compile {out_prefix}_{K}", file=sys.stderr)
+        print(f"FAIL compile {K}", file=sys.stderr)
         failed.append(K)
         continue
 
@@ -71,11 +68,11 @@ for asm in sorted(KERNELS):
     ]
     with open(out_s, "w") as f:
         if subprocess.run(dump_cmd, stdout=f).returncode != 0:
-            print(f"FAIL objdump {out_prefix}_{K}", file=sys.stderr)
+            print(f"FAIL objdump {K}", file=sys.stderr)
             failed.append(K)
             continue
 
-    print(f"OK {out_prefix}_{K}")
+    print(f"OK {K}")
 
 # Cleanup temp object
 Path(tmp_o).unlink(missing_ok=True)
