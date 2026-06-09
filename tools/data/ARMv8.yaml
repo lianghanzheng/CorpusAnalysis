@@ -1,0 +1,262 @@
+---
+# AArch64 指令标签体系定义
+# 采用层级字符串 CATEGORY.SUBTYPE，支持向上聚合
+
+taxonomy:
+  ARITH:
+    description: "所有数值计算（整数/浮点/向量/标量）"
+    children:
+      ARITH.VEC:
+        description: "向量/SIMD/SVE 计算"
+        children:
+          ARITH.VEC.FP:
+            description: "NEON/SVE 浮点向量算术"
+            examples: ["fmla v0.4s, v1.4s, v2.4s", "fmul z0.s, p0/m, z1.s, z2.s"]
+          ARITH.VEC.INT:
+            description: "NEON/SVE 整数向量算术"
+            examples: ["sdot", "udot", "smmla", "ummla"]
+          ARITH.VEC.PERMUTE:
+            description: "向量重排与广播"
+            examples: ["zip1", "zip2", "dup"]
+          ARITH.VEC.SVE:
+            description: "SVE 特有的 predicate 生成与向量长度操作"
+            examples: ["whilelt", "ptrue", "incw", "decw"]
+      ARITH.SCALAR:
+        description: "标量计算"
+        children:
+          ARITH.SCALAR.FP:
+            description: "标量浮点"
+            examples: ["fcvtzs", "scvtf", "fmla s0, s1, s2"]
+          ARITH.SCALAR.INT:
+            description: "标量整数算术、乘除与地址生成"
+            examples: ["add", "sub", "mul", "madd", "msub", "adr", "adrp", "addvl", "sdiv", "udiv", "umull", "smull"]
+
+  MEM:
+    description: "内存访问"
+    children:
+      MEM-LD:
+        description: "Load"
+        children:
+          MEM-LD.SCALAR:
+            description: "标量加载"
+            examples: ["ldr", "ldp", "ldur", "ldnp"]
+          MEM-LD.VEC:
+            description: "向量加载"
+            examples: ["ld1", "ld2", "ld3", "ld4", "ld1r", "ld2r", "ld1rqw", "ld1rw", "ld1w"]
+      MEM-ST:
+        description: "Store"
+        children:
+          MEM-ST.SCALAR:
+            description: "标量存储"
+            examples: ["str", "stp", "stur", "stnp"]
+          MEM-ST.VEC:
+            description: "向量存储"
+            examples: ["st1", "st2", "st3", "st4", "st1w"]
+
+  CTRL:
+    description: "控制流"
+    children:
+      CTRL.DIRECT:
+        description: "直接跳转"
+        examples: ["b", "bl"]
+      CTRL.INDIRECT:
+        description: "间接跳转"
+        examples: ["blr", "ret"]
+      CTRL.CONDITIONAL:
+        description: "条件分支"
+        examples: ["cbz", "cbnz", "tbz", "tbnz"]
+      CTRL.SELECT:
+        description: "条件选择"
+        examples: ["csel", "csinc", "cset"]
+
+  LOGIC:
+    description: "位运算"
+    children:
+      LOGIC.SCALAR:
+        description: "标量位运算"
+        examples: ["and", "orr", "eor", "bic", "orn", "eon", "mvn"]
+      LOGIC.VEC:
+        description: "向量位运算"
+        examples: ["and vN.16b, ..."]
+
+  SHIFT:
+    description: "移位与扩展"
+    children:
+      SHIFT.SCALAR:
+        description: "标量移位"
+        examples: ["lsl", "lsr", "asr", "ror", "sxtw", "uxtw", "ubfx"]
+
+  CMP:
+    description: "比较与置标志位"
+    children:
+      CMP.INT:
+        description: "整数比较"
+        examples: ["cmp", "cmn", "subs", "adds", "ands", "bics", "tst", "ccmp"]
+      CMP.FP:
+        description: "浮点比较"
+        examples: ["fcmp"]
+
+  MOVE:
+    description: "寄存器与立即数移动"
+    children:
+      MOVE.GPR:
+        description: "通用寄存器移动"
+        examples: ["mov", "movk", "movn", "movz"]
+      MOVE.FP:
+        description: "浮点寄存器移动"
+        examples: ["fmov"]
+      MOVE.SIMD:
+        description: "SIMD 立即数移动"
+        examples: ["movi"]
+
+  PREF:
+    description: "预取"
+    children:
+      PREF.ALL:
+        description: "所有预取"
+        examples: ["prfm"]
+
+  NOP:
+    description: "空操作与提示"
+    children:
+      NOP.ALL:
+        description: "所有空操作"
+        examples: ["nop", "hint"]
+
+  UNK:
+    description: "未分类操作码"
+
+fine_map:
+  # ----- ARITH.VEC: 明确向量 -----
+  sdot: "ARITH.VEC.INT"
+  udot: "ARITH.VEC.INT"
+  smmla: "ARITH.VEC.INT"
+  ummla: "ARITH.VEC.INT"
+  zip1: "ARITH.VEC.PERMUTE"
+  zip2: "ARITH.VEC.PERMUTE"
+  dup: "ARITH.VEC.PERMUTE"
+  whilelt: "ARITH.VEC.SVE"
+  ptrue: "ARITH.VEC.SVE"
+  incw: "ARITH.VEC.SVE"
+  decw: "ARITH.VEC.SVE"
+
+  # ----- ARITH.SCALAR: 明确标量 -----
+  sdiv: "ARITH.SCALAR.INT"
+  udiv: "ARITH.SCALAR.INT"
+  umull: "ARITH.SCALAR.INT"
+  smull: "ARITH.SCALAR.INT"
+  fcvtzs: "ARITH.SCALAR.FP"
+  scvtf: "ARITH.SCALAR.FP"
+  adr: "ARITH.SCALAR.INT"
+  adrp: "ARITH.SCALAR.INT"
+  addvl: "ARITH.SCALAR.INT"
+
+  # ----- ARITH.AMBIGUOUS: 需运行时推断 -----
+  fmla: "ARITH"
+  fmul: "ARITH"
+  fadd: "ARITH"
+  fsub: "ARITH"
+  fdiv: "ARITH"
+  fmadd: "ARITH"
+  fmsub: "ARITH"
+  fnmadd: "ARITH"
+  fmls: "ARITH"
+  fmax: "ARITH"
+  fmin: "ARITH"
+  fabs: "ARITH"
+  fneg: "ARITH"
+  fsqrt: "ARITH"
+  frecpe: "ARITH"
+  frsqrte: "ARITH"
+  fcmp: "ARITH"
+  fmov: "ARITH"
+  add: "ARITH"
+  sub: "ARITH"
+  mul: "ARITH"
+  madd: "ARITH"
+  msub: "ARITH"
+
+  # ----- MEM -----
+  ldr: "MEM-LD.SCALAR"
+  ldp: "MEM-LD.SCALAR"
+  ldur: "MEM-LD.SCALAR"
+  ldnp: "MEM-LD.SCALAR"
+  ld1: "MEM-LD.VEC"
+  ld2: "MEM-LD.VEC"
+  ld3: "MEM-LD.VEC"
+  ld4: "MEM-LD.VEC"
+  ld1r: "MEM-LD.VEC"
+  ld2r: "MEM-LD.VEC"
+  ld1rqw: "MEM-LD.VEC"
+  ld1rw: "MEM-LD.VEC"
+  ld1w: "MEM-LD.VEC"
+
+  str: "MEM-ST.SCALAR"
+  stp: "MEM-ST.SCALAR"
+  stur: "MEM-ST.SCALAR"
+  stnp: "MEM-ST.SCALAR"
+  st1: "MEM-ST.VEC"
+  st2: "MEM-ST.VEC"
+  st3: "MEM-ST.VEC"
+  st4: "MEM-ST.VEC"
+  st1w: "MEM-ST.VEC"
+
+  # ----- CTRL -----
+  b: "CTRL.DIRECT"
+  bl: "CTRL.DIRECT"
+  blr: "CTRL.INDIRECT"
+  ret: "CTRL.INDIRECT"
+  cbz: "CTRL.CONDITIONAL"
+  cbnz: "CTRL.CONDITIONAL"
+  tbz: "CTRL.CONDITIONAL"
+  tbnz: "CTRL.CONDITIONAL"
+  csel: "CTRL.SELECT"
+  csinc: "CTRL.SELECT"
+  cset: "CTRL.SELECT"
+
+  # ----- LOGIC (含歧义) -----
+  and: "LOGIC"
+  orr: "LOGIC"
+  eor: "LOGIC"
+  bic: "LOGIC"
+  orn: "LOGIC.SCALAR"
+  eon: "LOGIC.SCALAR"
+  mvn: "LOGIC.SCALAR"
+
+  # ----- SHIFT -----
+  lsl: "SHIFT.SCALAR"
+  lsr: "SHIFT.SCALAR"
+  asr: "SHIFT.SCALAR"
+  ror: "SHIFT.SCALAR"
+  sxtw: "SHIFT.SCALAR"
+  uxtw: "SHIFT.SCALAR"
+  ubfiz: "SHIFT.SCALAR"
+  ubfx: "SHIFT.SCALAR"
+  sbfx: "SHIFT.SCALAR"
+  sbfiz: "SHIFT.SCALAR"
+  uxth: "SHIFT.SCALAR"
+  sxth: "SHIFT.SCALAR"
+
+  # ----- CMP -----
+  cmp: "CMP.INT"
+  cmn: "CMP.INT"
+  subs: "CMP.INT"
+  adds: "CMP.INT"
+  ands: "CMP.INT"
+  bics: "CMP.INT"
+  tst: "CMP.INT"
+  ccmp: "CMP.INT"
+  fcmp: "CMP.FP"
+
+  # ----- MOVE -----
+  mov: "MOVE.GPR"
+  movi: "MOVE.SIMD"
+  movk: "MOVE.GPR"
+  movn: "MOVE.GPR"
+  movz: "MOVE.GPR"
+  fmov: "MOVE.FP"
+
+  # ----- PREF / NOP -----
+  prfm: "PREF.ALL"
+  nop: "NOP.ALL"
+  hint: "NOP.ALL"
