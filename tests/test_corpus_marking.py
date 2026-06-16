@@ -1,16 +1,13 @@
 #!/usr/bin/env python3
 """Unit tests for corpus_marking.py."""
 
-import sys
 import tempfile
 import os
 from pathlib import Path
 import unittest
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "tools"))
-
-from asm_parser import Instruction
-from corpus_marking import (
+from tools.asm_parser import Instruction
+from tools.corpus_marking import (
     MarkedInstruction,
     disambiguate_by_operands,
     mark_instruction,

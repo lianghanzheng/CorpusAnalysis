@@ -14,13 +14,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List
 
-from asm_parser import (
+from .asm_parser import (
     Instruction,
     infer_vector_vs_scalar,
     parse_disassembly,
     get_function_boundaries,
 )
-from tag_taxonomy import FINE_MAP, coarse_tag
+from .tag_taxonomy import FINE_MAP, coarse_tag
 
 
 @dataclass(slots=True)
