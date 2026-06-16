@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 import unittest
 
-from tools.corpus_marking import MarkedInstruction
+from tools.mark.marking import MarkedInstruction
 from tools.corpus_io import (
     export_json,
     load_json,

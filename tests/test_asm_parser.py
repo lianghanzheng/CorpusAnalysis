@@ -1,15 +1,12 @@
 #!/usr/bin/env python3
 """Unit tests for asm_parser.py."""
 
-import sys
 import tempfile
 import os
 from pathlib import Path
 import unittest
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "tools"))
-
-from asm_parser import (
+from tools.mark.asm_parser import (
     Instruction,
     parse_disassembly,
     get_function_boundaries,

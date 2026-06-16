@@ -6,8 +6,8 @@ import os
 from pathlib import Path
 import unittest
 
-from tools.asm_parser import Instruction
-from tools.corpus_marking import (
+from tools.mark.asm_parser import Instruction
+from tools.mark.marking import (
     MarkedInstruction,
     disambiguate_by_operands,
     mark_instruction,

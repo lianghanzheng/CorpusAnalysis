@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-corpus_marking.py
-=================
+tools/mark/marking.py
+=====================
 语料库标注引擎（建库）。
 
 职责：调用 asm_parser 获取原始指令流，应用 tag_taxonomy 进行多粒度标注，
       生成结构化的 MarkedCorpus。
 
-依赖：tag_taxonomy（标签体系）、asm_parser（原始解析）
+依赖：tools.tag_taxonomy（标签体系）、tools.asm_parser（原始解析）
 """
 
 from dataclasses import dataclass
@@ -20,7 +20,7 @@ from .asm_parser import (
     parse_disassembly,
     get_function_boundaries,
 )
-from .tag_taxonomy import FINE_MAP, coarse_tag
+from ..tag_taxonomy import FINE_MAP, coarse_tag
 
 
 @dataclass(slots=True)

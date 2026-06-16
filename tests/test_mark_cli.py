@@ -8,7 +8,7 @@ from io import StringIO
 from pathlib import Path
 import unittest
 
-from tools.cli import main
+from tools.mark.cli import main
 
 
 class TestCli(unittest.TestCase):
@@ -41,8 +41,8 @@ class TestCli(unittest.TestCase):
         path = self._write_temp_file(self.SAMPLE)
         try:
             out = self._run([str(path), "--summary"])
-            self.assertIn("Files:       1", out)
-            self.assertIn("Functions:   1", out)
+            self.assertIn("Files:        1", out)
+            self.assertIn("Functions:    1", out)
             self.assertIn("Instructions: 3", out)
             self.assertIn("ARITH", out)
             self.assertIn("CTRL", out)
@@ -57,8 +57,8 @@ class TestCli(unittest.TestCase):
             (d / "readme.txt").write_text("ignore me")
 
             out = self._run([str(d), "--summary"])
-            self.assertIn("Files:       2", out)
-            self.assertIn("Functions:   2", out)
+            self.assertIn("Files:        2", out)
+            self.assertIn("Functions:    2", out)
             self.assertIn("Instructions: 6", out)
 
     def test_show_tags(self):

@@ -1,16 +1,13 @@
 #!/usr/bin/env python3
 """
-cli.py
-======
-命令行入口（整合层）。
-
-职责：解析 CLI 参数，协调 asm_parser、corpus_marking、corpus_io 完成端到端标注。
+tools/mark/cli.py
+=================
+语料库标注命令行入口。
 
 示例：
-    python -m tools.cli corpus/expert/
-    python -m tools.cli corpus/compiler/ --output tagged.json
-    python -m tools.cli corpus/expert/ --show-tags
-    python -m tools.cli corpus/compiler/ --summary --format csv -o tagged.csv
+    python -m tools.mark.cli corpus/expert/
+    python -m tools.mark.cli corpus/compiler/ -o tagged.json
+    python -m tools.mark.cli file.dis.s --show-tags
 """
 
 import argparse
@@ -19,21 +16,21 @@ from collections import Counter
 from pathlib import Path
 from typing import Dict
 
-from .corpus_marking import mark_corpus, mark_file, MarkedInstruction
-from .corpus_io import export_json, export_jsonl, export_csv
+from ..corpus_io import export_json, export_jsonl, export_csv
+from .marking import mark_corpus, mark_file, MarkedInstruction
 
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="AArch64 corpus multi-granularity tagger",
+        description="AArch64 corpus tagger",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 examples:
-  python -m tools.cli corpus/expert/                 # print summary
-  python -m tools.cli corpus/compiler/ --summary     # print summary
-  python -m tools.cli corpus/expert/ -o tagged.json  # export JSON
-  python -m tools.cli corpus/compiler/ -f jsonl -o tagged.jsonl
-  python -m tools.cli corpus/expert/ --show-tags     # inspect tag sequences
+  python -m tools.mark.cli corpus/expert/              # print summary
+  python -m tools.mark.cli corpus/compiler/ --summary  # print summary
+  python -m tools.mark.cli corpus/expert/ -o tagged.json
+  python -m tools.mark.cli corpus/compiler/ -f csv -o tagged.csv
+  python -m tools.mark.cli corpus/expert/ --show-tags  # inspect tag sequences
 """,
     )
     parser.add_argument("input", help="Input .dis.s file or corpus directory")
@@ -50,7 +47,7 @@ examples:
     parser.add_argument(
         "--summary",
         action="store_true",
-        help="Print summary statistics instead of full output",
+        help="Print summary statistics instead of exporting",
     )
     parser.add_argument(
         "--show-tags",
@@ -82,7 +79,6 @@ def _collect_corpus_data(input_path: Path) -> Dict[str, Dict]:
     if input_path.is_dir():
         return mark_corpus(input_path)
 
-    # 单文件：构造与 mark_corpus 同构的字典
     functions = mark_file(input_path)
     return {input_path.name: {"functions": functions, "labels": {}}}
 
@@ -95,8 +91,8 @@ def _print_summary(data: Dict[str, Dict]) -> None:
         len(seq) for fd in data.values() for seq in fd["functions"].values()
     )
 
-    print(f"Files:       {total_files}")
-    print(f"Functions:   {total_funcs}")
+    print(f"Files:        {total_files}")
+    print(f"Functions:    {total_funcs}")
     print(f"Instructions: {total_insts}")
 
     if total_insts == 0:
@@ -112,7 +108,12 @@ def _print_summary(data: Dict[str, Dict]) -> None:
             for mi in seq:
                 coarse_counts[mi.coarse_tag] += 1
                 fine_counts[mi.fine_tag] += 1
-                if mi.fine_tag.startswith("ARITH.VEC") or mi.fine_tag.startswith("MEM-LD.VEC") or mi.fine_tag.startswith("MEM-ST.VEC") or mi.fine_tag.startswith("LOGIC.VEC"):
+                if (
+                    mi.fine_tag.startswith("ARITH.VEC")
+                    or mi.fine_tag.startswith("MEM-LD.VEC")
+                    or mi.fine_tag.startswith("MEM-ST.VEC")
+                    or mi.fine_tag.startswith("LOGIC.VEC")
+                ):
                     vec_count += 1
                 else:
                     scalar_count += 1
@@ -128,7 +129,7 @@ def _print_summary(data: Dict[str, Dict]) -> None:
         print(f"  {tag:20s} {count:6d} ({pct:5.1f}%)")
 
     if vec_count + scalar_count > 0:
-        print(f"\nVector vs Scalar ratio:")
+        print("\nVector vs Scalar ratio:")
         print(f"  Vector:  {vec_count} ({vec_count / total_insts * 100:.1f}%)")
         print(f"  Scalar:  {scalar_count} ({scalar_count / total_insts * 100:.1f}%)")
 
@@ -151,7 +152,13 @@ def _print_tag_sequences(data: Dict[str, Dict], max_funcs: int, max_len: int) ->
             print(f"  {func_name}: {len(seq):4d} ops | {sample}{suffix}")
 
 
-def _export(data: Dict[str, Dict], output_path: Path, fmt: str, source: str, taxonomy_version: str) -> None:
+def _export(
+    data: Dict[str, Dict],
+    output_path: Path,
+    fmt: str,
+    source: str,
+    taxonomy_version: str,
+) -> None:
     """按指定格式导出到文件。"""
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -191,7 +198,6 @@ def main(argv: list[str] | None = None) -> int:
             args.taxonomy_version,
         )
     else:
-        # 默认行为：打印摘要，便于直接查看
         _print_summary(data)
 
     return 0

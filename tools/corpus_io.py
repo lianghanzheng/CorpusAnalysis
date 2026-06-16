@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, Optional
 
-from .corpus_marking import MarkedInstruction
+from .mark.marking import MarkedInstruction
 from .tag_taxonomy import TAXONOMY
 
 
