@@ -17,6 +17,10 @@ class Instruction:
     operands: str        # 操作数字符串
     raw: str             # 原始行文本
 
+    def registers(self) -> list[str]:
+        """从操作数字符串中提取所有寄存器引用。"""
+        return extract_registers(self.operands)
+
 
 def parse_disassembly(filepath: str) -> Tuple[List[Instruction], Dict[int, str]]:
     """Parse llvm-objdump -d output.
@@ -31,7 +35,8 @@ def parse_disassembly(filepath: str) -> Tuple[List[Instruction], Dict[int, str]]
     labels: Dict[int, str] = {}
 
     # Label line:  0000000000001040 <_function_name>:
-    re_label = re.compile(r'^\s*([0-9a-f]+):\s+<([^>]+)>')
+    # Note: objdump does NOT put a colon after the address in label lines.
+    re_label = re.compile(r'^\s*([0-9a-f]+)\s+<([^>]+)>')
 
     # Instruction line:  1040: d503201f  nop
     re_inst = re.compile(r'^\s*([0-9a-f]+):\s+[0-9a-f]+\s+(\S+)\s*(.*)')
@@ -88,11 +93,51 @@ def get_function_boundaries(
 
 
 # ============================================================
-# 框架函数声明（未实现，仅描述功能）
+# 操作数解析与歧义消解
 # ============================================================
 
-# def parse_operands(operand_str: str) -> list[str]:
-#     """将操作数字符串解析为寄存器/立即数列表，供歧义消解使用。"""
+# 匹配 AArch64 寄存器引用：
+#   xN/wN/xzr/wzr/sp  (标量整数)
+#   sN/dN/hN/bN/qN    (标量浮点)
+#   vN.layout           (NEON 向量，如 v0.4s)
+#   zN.layout           (SVE 向量，如 z0.s)
+#   pN/m 或 pN/z       (SVE predicate)
+_REG_RE = re.compile(
+    r'\b([xw]\d+|[xw]zr|sp|[sdhbq]\d+|[vz]\d+(?:\.[0-9a-z]+)?|p\d+(?:/[mz])?)\b',
+    re.IGNORECASE,
+)
 
-# def infer_vector_vs_scalar(opcode: str, operands: list[str]) -> bool:
-#     """根据操作数中的寄存器前缀（vN/zN vs xN/wN/sN/dN）判断是否为向量指令。"""
+# 向量寄存器前缀：v (NEON), z (SVE), p (SVE predicate)
+_VEC_REG_RE = re.compile(r'^[vzp]\d+', re.IGNORECASE)
+
+
+def extract_registers(operand_str: str) -> list[str]:
+    """从操作数字符串中提取所有寄存器引用。"""
+    return _REG_RE.findall(operand_str)
+
+
+def parse_operands(operand_str: str) -> list[str]:
+    """按逗号拆分操作数字符串，去除首尾空格。
+
+    注意：此函数不做结构化解析，方括号内的内存寻址模式会被简单切开。
+    如需提取寄存器语义，请使用 extract_registers()。
+    """
+    if not operand_str:
+        return []
+    return [op.strip() for op in operand_str.split(',') if op.strip()]
+
+
+def infer_vector_vs_scalar(opcode: str, operands: str) -> bool:
+    """根据操作数中的寄存器前缀推断是否为向量指令。
+
+    规则：只要操作数中出现 vN (NEON)、zN (SVE) 或 pN (SVE predicate)，
+    即判定为向量指令；否则返回 False（保守视为标量）。
+
+    Returns
+    -------
+    bool
+        True  if any operand register is vN / zN / pN.
+        False if only scalar registers (xN/wN/sN/dN/etc.) or no registers.
+    """
+    regs = extract_registers(operands)
+    return any(_VEC_REG_RE.match(r) for r in regs)
