@@ -34,14 +34,13 @@ from .query import (
 from .kwic import kwic, format_kwic_match
 from .ngram import top_ngrams, format_ngram
 from .keywords import (
-    conditional_entropy_by_tag,
     frequency_counts,
     keyness_scores,
-    richness_metrics,
     tag_distribution,
     tfidf_scores,
 )
 from .plotting import plot_tag_distribution
+from .richness import conditional_entropy_by_tag, richness_metrics
 
 
 def _build_parser() -> argparse.ArgumentParser:
