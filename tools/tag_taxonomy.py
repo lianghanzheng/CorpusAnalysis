@@ -173,6 +173,20 @@ def coarse_tag(fine_tag: str) -> str:
     return TAXONOMY.find(fine_tag).coarse.name
 
 
+def second_level_tag(fine_tag: str) -> str:
+    """将细粒度标签归约为二级标签（深度为 1 的祖先节点）。
+
+    例如：
+      ARITH.VEC.FP    -> ARITH.VEC
+      ARITH.SCALAR.INT -> ARITH.SCALAR
+      CTRL.DIRECT     -> CTRL.DIRECT（自身已是二级）
+    """
+    node = TAXONOMY.find(fine_tag)
+    ancestors = node.ancestors
+    # ancestors[0] 是 coarse，ancestors[1] 是二级；如果不足两层则返回自身
+    return ancestors[1].name if len(ancestors) >= 2 else ancestors[0].name
+
+
 def tag_info(fine_tag: str) -> TagNode:
     """获取标签节点的完整元数据与层级信息。"""
     return TAXONOMY.find(fine_tag)

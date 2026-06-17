@@ -147,6 +147,17 @@ class TestTagDistribution(unittest.TestCase):
         tags = {row["tag"] for row in rows}
         self.assertEqual(tags, {"NOP", "ARITH", "CTRL"})
 
+    def test_distribution_second_level(self):
+        corpus = self._sample_corpus()
+        rows = tag_distribution(corpus, field="second_level")
+        tags = {row["tag"] for row in rows}
+        # NOP.ALL is already at depth 1, so it maps to itself
+        # ARITH.SCALAR.INT -> ARITH.SCALAR, ARITH.VEC.FP -> ARITH.VEC, CTRL.INDIRECT is already depth 1
+        self.assertEqual(tags, {"NOP.ALL", "ARITH.SCALAR", "ARITH.VEC", "CTRL.INDIRECT"})
+        # NOP.ALL appears twice, so it should be top
+        self.assertEqual(rows[0]["tag"], "NOP.ALL")
+        self.assertEqual(rows[0]["count"], 2)
+
     def test_distribution_empty_corpus(self):
         empty = {"empty.dis.s": {"labels": {}, "functions": {"_empty": []}}}
         rows = tag_distribution(empty, field="fine_tag")

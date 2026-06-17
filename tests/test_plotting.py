@@ -37,14 +37,14 @@ class TestPlotting(unittest.TestCase):
     @patch.dict(sys.modules, {"matplotlib.pyplot": MagicMock()})
     def test_plot_tag_distribution(self):
         mock_plt = sys.modules["matplotlib.pyplot"]
-        mock_axes = [MagicMock(), MagicMock()]
+        mock_axes = [MagicMock(), MagicMock(), MagicMock()]
         mock_plt.subplots.return_value = (MagicMock(), mock_axes)
         corpus = self._sample_corpus()
         with tempfile.TemporaryDirectory() as tmpdir:
             output = Path(tmpdir) / "out.png"
             plot_tag_distribution(corpus, output)
 
-            mock_plt.subplots.assert_called_once_with(1, 2, figsize=(14, 6))
+            mock_plt.subplots.assert_called_once_with(1, 3, figsize=(18, 6))
             mock_plt.savefig.assert_called_once()
             mock_plt.close.assert_called_once()
 
@@ -53,7 +53,7 @@ class TestPlotting(unittest.TestCase):
 
     @patch.dict(sys.modules, {"matplotlib.pyplot": MagicMock()})
     def test_plot_tag_distribution_creates_parent_dirs(self):
-        sys.modules["matplotlib.pyplot"].subplots.return_value = (MagicMock(), [MagicMock(), MagicMock()])
+        sys.modules["matplotlib.pyplot"].subplots.return_value = (MagicMock(), [MagicMock(), MagicMock(), MagicMock()])
         corpus = self._sample_corpus()
         with tempfile.TemporaryDirectory() as tmpdir:
             output = Path(tmpdir) / "subdir" / "out.png"

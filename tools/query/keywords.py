@@ -13,9 +13,10 @@ from collections import Counter
 from typing import Dict, List, Tuple
 
 from ..mark.marking import MarkedInstruction
+from ..tag_taxonomy import second_level_tag
 
 
-_VALID_FIELDS = {"fine_tag", "coarse_tag", "opcode"}
+_VALID_FIELDS = {"fine_tag", "coarse_tag", "second_level", "opcode"}
 
 
 def _validate_field(field: str) -> None:
@@ -33,7 +34,10 @@ def _iter_tokens(
         for seq in file_data.get("functions", {}).values():
             seen = set()
             for mi in seq:
-                token = getattr(mi, field)
+                if field == "second_level":
+                    token = second_level_tag(mi.fine_tag)
+                else:
+                    token = getattr(mi, field)
                 freq[token] += 1
                 if token not in seen:
                     seen.add(token)
@@ -153,6 +157,8 @@ def tag_distribution(
     field: str = "fine_tag",
 ) -> List[Dict[str, float]]:
     """返回按频次降序排列的 tag 分布表。
+
+    field 支持 fine_tag、coarse_tag、second_level、opcode。
 
     每个元素是一个字典，包含：
       - rank: 排名（从 1 开始）

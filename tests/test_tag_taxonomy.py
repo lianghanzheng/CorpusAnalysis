@@ -13,6 +13,7 @@ from tag_taxonomy import (
     TAXONOMY,
     FINE_MAP,
     coarse_tag,
+    second_level_tag,
     tag_info,
     is_under,
     leaves_of,
@@ -137,6 +138,24 @@ class TestUtilityFunctions(unittest.TestCase):
         self.assertEqual(coarse_tag("NOP"), "NOP")
         self.assertEqual(coarse_tag("UNK"), "UNK")
 
+    def test_second_level_tag_vector(self):
+        self.assertEqual(second_level_tag("ARITH.VEC.FP"), "ARITH.VEC")
+        self.assertEqual(second_level_tag("MEM-LD.VEC"), "MEM-LD")
+
+    def test_second_level_tag_scalar(self):
+        self.assertEqual(second_level_tag("ARITH.SCALAR.INT"), "ARITH.SCALAR")
+        self.assertEqual(second_level_tag("SHIFT.SCALAR"), "SHIFT.SCALAR")
+
+    def test_second_level_tag_root(self):
+        """Second level of a root tag should be itself."""
+        self.assertEqual(second_level_tag("NOP"), "NOP")
+        self.assertEqual(second_level_tag("UNK"), "UNK")
+
+    def test_second_level_tag_unknown_raises(self):
+        """second_level_tag on an unknown tag should raise KeyError."""
+        with self.assertRaises(KeyError):
+            second_level_tag("NOT.A.TAG")
+
     def test_tag_info_returns_node(self):
         node = tag_info("ARITH.VEC.SVE")
         self.assertIsInstance(node, TagNode)
@@ -219,12 +238,19 @@ class TestFineMap(unittest.TestCase):
         self.assertEqual(FINE_MAP["sdot"], "ARITH.VEC.INT")
         self.assertEqual(FINE_MAP["zip1"], "ARITH.VEC.PERMUTE")
         self.assertEqual(FINE_MAP["whilelt"], "ARITH.VEC.SVE")
+        self.assertEqual(FINE_MAP["faddp"], "ARITH.VEC.FP")
+        self.assertEqual(FINE_MAP["uzp1"], "ARITH.VEC.PERMUTE")
+        self.assertEqual(FINE_MAP["uzp2"], "ARITH.VEC.PERMUTE")
+        self.assertEqual(FINE_MAP["trn1"], "ARITH.VEC.PERMUTE")
+        self.assertEqual(FINE_MAP["trn2"], "ARITH.VEC.PERMUTE")
+        self.assertEqual(FINE_MAP["ext"], "ARITH.VEC.PERMUTE")
 
     def test_scalar_only_opcodes(self):
         """Opcodes that are unambiguously scalar should map to ARITH.SCALAR.*."""
         self.assertEqual(FINE_MAP["sdiv"], "ARITH.SCALAR.INT")
         self.assertEqual(FINE_MAP["adr"], "ARITH.SCALAR.INT")
         self.assertEqual(FINE_MAP["fcvtzs"], "ARITH.SCALAR.FP")
+        self.assertEqual(FINE_MAP["umaddl"], "ARITH.SCALAR.INT")
 
     def test_ambiguous_opcodes_map_to_parent(self):
         """Shared mnemonics should map to the parent tag pending runtime disambiguation."""

@@ -107,7 +107,7 @@ python -m tools.query.cli expert_tagged.json --keywords --keywords-top 15
 # 导出 tag 分布 CSV
 python -m tools.query.cli expert_tagged.json --keywords --keywords-output tags.csv --keywords-format csv
 
-# 绘制 coarse / fine tag 长尾分布图（1x2 子图，仅 rank-count）
+# 绘制 coarse / second-level / fine tag 长尾分布图（1x3 子图，纵轴为归一化频率的 rank-count）
 python -m tools.query.cli expert_tagged.json --keywords --keywords-plot tags.png
 
 # 两库关键性对比（LLR）
