@@ -21,8 +21,8 @@ if env_path.exists():
             key, _, value = line.partition("=")
             os.environ[key] = value
 
-OUT = Path("corpus/compiler")
-SRC_DIR = OUT / "sources"
+OUT = Path("corpus/compiler/llvm-clang")
+SRC_DIR = Path("corpus/compiler/sources")
 TGT = "aarch64-linux-gnu"
 ARCH = "armv8-a+simd"
 
@@ -47,10 +47,10 @@ VARIANTS = [
 KERNELS = sorted(SRC_DIR.rglob("*.c"))
 
 failed = []
+tmp_o = "/tmp/c.o"
 for src in KERNELS:
     rel = src.relative_to(SRC_DIR)
     K = str(rel).replace("/", "_").removesuffix(".c")
-    tmp_o = "/tmp/c.o"
 
     for suffix, extra_flags in VARIANTS:
         out_s = OUT / f"{K}_{suffix}.dis.s"

@@ -18,13 +18,20 @@ pip install pyyaml pytest
 
 ## 快速开始
 
+### 0. 得到raw corpus（`.dis.s`）
+
+见scripts中的py脚本。
+
+TODO：暂时没有提供更友好的配置文件，只能手动修改。
+
+
 ### 1. 标注语料库
 
 查看语料库统计摘要：
 
 ```bash
-python -m tools.mark.cli corpus/expert/ --summary
-python -m tools.mark.cli corpus/compiler/ --summary
+python -m tools.mark.cli corpus/expert/  -o  --summary
+python -m tools.mark.cli corpus/compiler/llvm-clang -o  --summary
 ```
 
 查看函数级标签序列：
@@ -36,7 +43,7 @@ python -m tools.mark.cli corpus/expert/ --show-tags
 导出为 JSON：
 
 ```bash
-python -m tools.mark.cli corpus/expert/ -o expert_tagged.json
+python -m tools.mark.cli corpus/expert/ -o annoted_corpus/expert_tagged.json
 ```
 
 导出为 CSV：
