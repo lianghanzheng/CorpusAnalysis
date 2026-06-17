@@ -10,6 +10,7 @@ from tools.query.keywords import (
     document_frequency,
     tfidf_scores,
     keyness_scores,
+    tag_distribution,
 )
 
 
@@ -102,6 +103,54 @@ class TestKeywords(unittest.TestCase):
         }
         with self.assertRaises(ValueError):
             keyness_scores(corpus_empty, corpus_nonempty, field="fine_tag")
+
+
+class TestTagDistribution(unittest.TestCase):
+    def _sample_corpus(self):
+        return {
+            "a.dis.s": {
+                "labels": {},
+                "functions": {
+                    "_foo": [
+                        MarkedInstruction(0x1000, "nop", "NOP.ALL", "NOP", ""),
+                        MarkedInstruction(0x1004, "add", "ARITH.SCALAR.INT", "ARITH", "x0, x1, x2"),
+                        MarkedInstruction(0x1008, "fmla", "ARITH.VEC.FP", "ARITH", "v0.4s, v1.4s, v2.4s"),
+                    ],
+                    "_bar": [
+                        MarkedInstruction(0x1010, "nop", "NOP.ALL", "NOP", ""),
+                        MarkedInstruction(0x1014, "ret", "CTRL.INDIRECT", "CTRL", ""),
+                    ],
+                },
+            }
+        }
+
+    def test_distribution_sorted_by_count(self):
+        corpus = self._sample_corpus()
+        rows = tag_distribution(corpus, field="fine_tag")
+        self.assertEqual(len(rows), 4)
+        # NOP.ALL appears twice, others once
+        self.assertEqual(rows[0]["tag"], "NOP.ALL")
+        self.assertEqual(rows[0]["count"], 2)
+        self.assertEqual(rows[0]["rank"], 1)
+
+    def test_distribution_frequencies(self):
+        corpus = self._sample_corpus()
+        rows = tag_distribution(corpus, field="fine_tag")
+        self.assertEqual(rows[0]["frequency"], 2 / 5)
+        self.assertEqual(rows[0]["cumulative_frequency"], 2 / 5)
+        # Cumulative should end at 1.0
+        self.assertAlmostEqual(rows[-1]["cumulative_frequency"], 1.0)
+
+    def test_distribution_coarse(self):
+        corpus = self._sample_corpus()
+        rows = tag_distribution(corpus, field="coarse_tag")
+        tags = {row["tag"] for row in rows}
+        self.assertEqual(tags, {"NOP", "ARITH", "CTRL"})
+
+    def test_distribution_empty_corpus(self):
+        empty = {"empty.dis.s": {"labels": {}, "functions": {"_empty": []}}}
+        rows = tag_distribution(empty, field="fine_tag")
+        self.assertEqual(rows, [])
 
 
 if __name__ == "__main__":

@@ -4,5 +4,6 @@ __pycache__/
 *.pyc
 *.pyo
 annoted_corpus/*.json
+output/*
 
 .claude

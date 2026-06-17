@@ -4,16 +4,22 @@ AArch64 汇编语料库多粒度标注工具集。将 `llvm-objdump -d` 输出�
 
 ## 功能
 
-- **汇编解析** (`tools/asm_parser.py`)：解析 `llvm-objdump -d` 输出，提取指令、label、函数边界。
+- **汇编解析** (`tools/mark/asm_parser.py`)：解析 `llvm-objdump -d` 输出，提取指令、label、函数边界。
 - **标签体系** (`tools/tag_taxonomy.py`)：基于 YAML 配置的多层级 AArch64 标签树，支持 `ARITH.VEC.FP`、`MEM-LD.SCALAR` 等细粒度标签。
 - **语料标注** (`tools/mark/`)：将原始指令映射为标签，对歧义指令（如 `fmla`/`add`）根据操作数寄存器动态消解为向量/标量。
-- **语料查询** (`tools/query/`)：对已标注语料做统计、筛选、排序和标量/向量分布分析。
+- **语料查询** (`tools/query/`)：对已标注语料做统计、筛选、排序、KWIC、N-Gram、Keywords 分析和标量/向量分布分析。
 - **持久化** (`tools/corpus_io.py`)：支持导出为 JSON / JSONL / CSV。
 
 ## 安装
 
 ```bash
 pip install pyyaml pytest
+```
+
+如需使用 `--keywords-plot` 绘图功能，额外安装：
+
+```bash
+pip install matplotlib
 ```
 
 ## 快速开始
@@ -30,8 +36,8 @@ TODO：暂时没有提供更友好的配置文件，只能手动修改。
 查看语料库统计摘要：
 
 ```bash
-python -m tools.mark.cli corpus/expert/  -o  --summary
-python -m tools.mark.cli corpus/compiler/llvm-clang -o  --summary
+python -m tools.mark.cli corpus/expert/ --summary
+python -m tools.mark.cli corpus/compiler/ --summary
 ```
 
 查看函数级标签序列：
@@ -43,7 +49,7 @@ python -m tools.mark.cli corpus/expert/ --show-tags
 导出为 JSON：
 
 ```bash
-python -m tools.mark.cli corpus/expert/ -o annoted_corpus/expert_tagged.json
+python -m tools.mark.cli corpus/expert/ -o expert_tagged.json
 ```
 
 导出为 CSV：
@@ -78,6 +84,36 @@ python -m tools.query.cli compiler_tagged.json --top-k arith_density --limit 10
 python -m tools.query.cli expert_tagged.json --vector-ratio
 ```
 
+KWIC（关键词上下文）：
+
+```bash
+python -m tools.query.cli expert_tagged.json --kwic "ARITH.VEC.FP" --kwic-window 3
+python -m tools.query.cli expert_tagged.json --kwic "fmla" --kwic-field opcode --kwic-window 2
+```
+
+N-Gram：
+
+```bash
+python -m tools.query.cli expert_tagged.json --ngram 3 --ngram-top 20
+python -m tools.query.cli expert_tagged.json --ngram 2 --ngram-field opcode --ngram-top 10
+```
+
+Keywords（关键词 / 长尾分析）：
+
+```bash
+# 终端表格输出
+python -m tools.query.cli expert_tagged.json --keywords --keywords-top 15
+
+# 导出 tag 分布 CSV
+python -m tools.query.cli expert_tagged.json --keywords --keywords-output tags.csv --keywords-format csv
+
+# 绘制 coarse / fine tag 长尾分布图（1x2 子图，仅 rank-count）
+python -m tools.query.cli expert_tagged.json --keywords --keywords-plot tags.png
+
+# 两库关键性对比（LLR）
+python -m tools.query.cli expert_tagged.json --keywords --keywords-vs compiler_tagged.json --keywords-top 15
+```
+
 ## 项目结构
 
 ```
@@ -85,9 +121,10 @@ ArmAsmCorpus/
 ├── corpus/
 │   ├── expert/             # 手写汇编语料库
 │   └── compiler/           # 编译器生成汇编语料库
-├── data/
-│   └── ARMv8.yaml          # 标签体系与操作码映射配置
+├── scripts/                # 语料抽取脚本
 ├── tools/
+│   ├── data/
+│   │   └── ARMv8.yaml      # 标签体系与操作码映射配置
 │   ├── tag_taxonomy.py     # 标签抽象与查询（共享核心）
 │   ├── corpus_io.py        # 导入/导出（共享核心）
 │   ├── mark/               # 标注工具包
@@ -96,6 +133,10 @@ ArmAsmCorpus/
 │   │   └── cli.py          # 标注 CLI 入口
 │   └── query/              # 查询工具包
 │       ├── query.py        # 查询分析
+│       ├── kwic.py         # KWIC 查询
+│       ├── ngram.py        # N-Gram 查询
+│       ├── keywords.py     # Keywords 分析
+│       ├── plotting.py     # 长尾分布绘图
 │       └── cli.py          # 查询 CLI 入口
 └── tests/                  # 单元测试
 ```
@@ -126,13 +167,13 @@ ARITH
 .dis.s 文件
     │
     ▼
-tools/asm_parser.py
+tools/mark/asm_parser.py
     │
     ▼
 (List[Instruction], labels)
     │
     ▼
-tools/mark/mark marking.py
+tools/mark/marking.py
     │
     ▼
 {filename: {func_name: [MarkedInstruction]}}
@@ -141,5 +182,5 @@ tools/mark/mark marking.py
 tools/corpus_io.py ──▶ JSON / JSONL / CSV
     │
     ▼
-tools/query/query.py ──▶ 统计 / 筛选 / 排序
+tools/query/{query,kwic,ngram,keywords,plotting}.py ──▶ 统计 / 筛选 / 排序 / KWIC / N-Gram / Keywords / 绘图
 ```

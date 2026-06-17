@@ -141,3 +141,44 @@ def keyness_scores(
         scores[token] = llr
 
     return sorted(scores.items(), key=lambda x: x[1], reverse=True)
+
+
+# ============================================================
+# Tag 分布（用于长尾分析与绘图）
+# ============================================================
+
+
+def tag_distribution(
+    corpus_data: Dict[str, Dict],
+    field: str = "fine_tag",
+) -> List[Dict[str, float]]:
+    """返回按频次降序排列的 tag 分布表。
+
+    每个元素是一个字典，包含：
+      - rank: 排名（从 1 开始）
+      - tag: tag 名称
+      - count: 出现次数
+      - frequency: 占总指令比例
+      - cumulative_frequency: 累计频率
+    """
+    _validate_field(field)
+    freq = frequency_counts(corpus_data, field=field)
+    total = sum(freq.values())
+    if total == 0:
+        return []
+
+    rows: List[Dict[str, float]] = []
+    cumulative = 0.0
+    for rank, (tag, count) in enumerate(freq.most_common(), start=1):
+        f = count / total
+        cumulative += f
+        rows.append(
+            {
+                "rank": rank,
+                "tag": tag,
+                "count": count,
+                "frequency": round(f, 6),
+                "cumulative_frequency": round(cumulative, 6),
+            }
+        )
+    return rows

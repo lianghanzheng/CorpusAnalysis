@@ -12,9 +12,12 @@ tools/query/cli.py
     python -m tools.query.cli tagged.json --kwic "ARITH.VEC.FP" --kwic-window 3
     python -m tools.query.cli tagged.json --ngram 3 --ngram-top 20
     python -m tools.query.cli tagged.json --keywords --keywords-top 15
+    python -m tools.query.cli tagged.json --keywords --keywords-output tags.csv
+    python -m tools.query.cli tagged.json --keywords --keywords-plot tags.png
 """
 
 import argparse
+import csv
 import sys
 from pathlib import Path
 from typing import Optional
@@ -30,7 +33,8 @@ from .query import (
 )
 from .kwic import kwic, format_kwic_match
 from .ngram import top_ngrams, format_ngram
-from .keywords import frequency_counts, tfidf_scores, keyness_scores
+from .keywords import frequency_counts, tfidf_scores, keyness_scores, tag_distribution
+from .plotting import plot_tag_distribution
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -47,6 +51,8 @@ examples:
   python -m tools.query.cli tagged.json --ngram 3 --ngram-top 20
   python -m tools.query.cli tagged.json --keywords --keywords-top 15
   python -m tools.query.cli tagged.json --keywords --keywords-vs other_tagged.json --keywords-top 15
+  python -m tools.query.cli tagged.json --keywords --keywords-output tags.csv --keywords-format csv
+  python -m tools.query.cli tagged.json --keywords --keywords-plot tags.png
 """,
     )
     parser.add_argument("input", help="Input tagged corpus JSON file")
@@ -163,6 +169,22 @@ examples:
         metavar="FILE",
         help="Compare against another tagged corpus and compute keyness (LLR)",
     )
+    parser.add_argument(
+        "--keywords-output",
+        metavar="PATH",
+        help="Write tag distribution CSV to PATH instead of printing table",
+    )
+    parser.add_argument(
+        "--keywords-format",
+        choices=["table", "csv"],
+        default="table",
+        help="Output format for --keywords (default: table)",
+    )
+    parser.add_argument(
+        "--keywords-plot",
+        metavar="PATH",
+        help="Plot coarse/fine tag distribution as 2x2 figure to PATH",
+    )
     return parser
 
 
@@ -236,26 +258,60 @@ def _print_ngrams(corpus_data: dict, n: int, field: str, top_k: int) -> None:
         print(f"  {count:6d}  {format_ngram(ngram)}")
 
 
-def _print_keywords(
+def _write_distribution_csv(
+    corpus_data: dict,
+    output_path: Path,
+    field: str = "fine_tag",
+) -> None:
+    """将 tag 分布写入 CSV。"""
+    rows = tag_distribution(corpus_data, field=field)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(output_path, "w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(
+            f,
+            fieldnames=["rank", "tag", "count", "frequency", "cumulative_frequency"],
+        )
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def _print_keywords_table(
     corpus_data: dict,
     field: str,
     top_k: int,
     vs_path: Optional[Path] = None,
 ) -> None:
+    """在终端打印 keywords 表格。"""
     if vs_path is not None:
         corpus_b = load_json(vs_path)
         scores = keyness_scores(corpus_data, corpus_b, field=field)
-        header_a = "corpus_a"
-        header_b = str(vs_path)
-        print(f"Keyness (LLR) for {field}; positive = more characteristic of {header_a}")
+        print(f"Keyness (LLR) for {field}; positive = more characteristic of corpus_a")
     else:
         scores = tfidf_scores(corpus_data, field=field)
-        header_a = "tfidf"
-        header_b = ""
         print(f"Top {field} keywords by TF-IDF-like score:")
 
     for token, score in scores[:top_k]:
         print(f"  {score:10.2f}  {token}")
+
+
+def _handle_keywords(
+    corpus_data: dict,
+    args: argparse.Namespace,
+) -> None:
+    """处理 --keywords 相关的输出、CSV 导出与绘图。"""
+    # 绘图不依赖 vs_path，使用完整语料分布
+    if args.keywords_plot:
+        plot_tag_distribution(corpus_data, args.keywords_plot)
+        print(f"Wrote plot to {args.keywords_plot}")
+
+    if args.keywords_format == "csv" or args.keywords_output:
+        output_path = Path(args.keywords_output) if args.keywords_output else Path("tag_distribution.csv")
+        _write_distribution_csv(corpus_data, output_path, field=args.keywords_field)
+        print(f"Wrote {args.keywords_field} distribution CSV to {output_path}")
+
+    if args.keywords_format == "table" and not args.keywords_output and not args.keywords_plot:
+        vs_path = Path(args.keywords_vs) if args.keywords_vs else None
+        _print_keywords_table(corpus_data, args.keywords_field, args.keywords_top, vs_path)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -291,13 +347,7 @@ def main(argv: list[str] | None = None) -> int:
     elif args.ngram:
         _print_ngrams(corpus_data, args.ngram, args.ngram_field, args.ngram_top)
     elif args.keywords:
-        vs_path = Path(args.keywords_vs) if args.keywords_vs else None
-        _print_keywords(
-            corpus_data,
-            args.keywords_field,
-            args.keywords_top,
-            vs_path,
-        )
+        _handle_keywords(corpus_data, args)
     else:
         _print_summary(corpus_data)
 
