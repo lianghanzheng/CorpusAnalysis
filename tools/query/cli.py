@@ -20,7 +20,7 @@ import argparse
 import csv
 import sys
 from pathlib import Path
-from typing import Optional
+from typing import Dict, List, Optional, Tuple
 
 from ..corpus_io import load_json
 from .query import (
@@ -33,7 +33,14 @@ from .query import (
 )
 from .kwic import kwic, format_kwic_match
 from .ngram import top_ngrams, format_ngram
-from .keywords import frequency_counts, tfidf_scores, keyness_scores, tag_distribution
+from .keywords import (
+    conditional_entropy_by_tag,
+    frequency_counts,
+    keyness_scores,
+    richness_metrics,
+    tag_distribution,
+    tfidf_scores,
+)
 from .plotting import plot_tag_distribution
 
 
@@ -53,6 +60,7 @@ examples:
   python -m tools.query.cli tagged.json --keywords --keywords-vs other_tagged.json --keywords-top 15
   python -m tools.query.cli tagged.json --keywords --keywords-output tags.csv --keywords-format csv
   python -m tools.query.cli tagged.json --keywords --keywords-plot tags.png
+  python -m tools.query.cli tagged.json --richness -o results/
 """,
     )
     parser.add_argument("input", help="Input tagged corpus JSON file")
@@ -185,6 +193,32 @@ examples:
         metavar="PATH",
         help="Plot coarse/fine tag distribution as 2x2 figure to PATH",
     )
+
+    # Richness / Lexical diversity
+    parser.add_argument(
+        "--richness",
+        action="store_true",
+        help="Compute richness metrics (TTR, MSTTR, conditional entropy)",
+    )
+    parser.add_argument(
+        "--richness-fields",
+        metavar="FIELDS",
+        default="opcode,fine_tag,second_level,coarse_tag",
+        help="Comma-separated fields for TTR (default: opcode,fine_tag,second_level,coarse_tag)",
+    )
+    parser.add_argument(
+        "--richness-msttr-window",
+        type=int,
+        default=100,
+        help="Window size for MSTTR (default: 100)",
+    )
+    parser.add_argument(
+        "-o",
+        "--richness-output",
+        metavar="PATH",
+        default=".",
+        help="Output directory or CSV prefix for richness files (default: current directory)",
+    )
     return parser
 
 
@@ -314,6 +348,56 @@ def _handle_keywords(
         _print_keywords_table(corpus_data, args.keywords_field, args.keywords_top, vs_path)
 
 
+def _write_richness_csvs(
+    corpus_data: dict,
+    output_path: Path,
+    fields: Tuple[str, ...],
+    msttr_window: int,
+) -> None:
+    """将 richness metrics 与条件熵分别写入两个 CSV 文件。"""
+    if output_path.suffix == ".csv":
+        richness_csv = output_path.with_name(f"{output_path.stem}_richness.csv")
+        entropy_csv = output_path.with_name(f"{output_path.stem}_conditional_entropy.csv")
+    else:
+        output_path.mkdir(parents=True, exist_ok=True)
+        richness_csv = output_path / "richness.csv"
+        entropy_csv = output_path / "conditional_entropy.csv"
+
+    metric_rows = richness_metrics(corpus_data, fields=fields, msttr_window=msttr_window)
+    richness_csv.parent.mkdir(parents=True, exist_ok=True)
+    with open(richness_csv, "w", encoding="utf-8", newline="") as f:
+        ttr_cols = [f"{field}_types" for field in fields] + [f"{field}_ttr" for field in fields]
+        writer = csv.DictWriter(
+            f,
+            fieldnames=["file", "function", "tokens"] + ttr_cols + ["msttr_window", "msttr"],
+        )
+        writer.writeheader()
+        writer.writerows(metric_rows)
+
+    entropy_rows = conditional_entropy_by_tag(corpus_data, tag_field="fine_tag", token_field="opcode")
+    with open(entropy_csv, "w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(
+            f,
+            fieldnames=["tag", "tokens", "types", "conditional_entropy"],
+        )
+        writer.writeheader()
+        writer.writerows(entropy_rows)
+
+    print(f"Wrote richness metrics to {richness_csv}")
+    print(f"Wrote conditional entropy to {entropy_csv}")
+
+
+def _handle_richness(corpus_data: dict, args: argparse.Namespace) -> None:
+    fields = tuple(f.strip() for f in args.richness_fields.split(",") if f.strip())
+    output_path = Path(args.richness_output)
+    _write_richness_csvs(
+        corpus_data,
+        output_path,
+        fields,
+        args.richness_msttr_window,
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
@@ -348,6 +432,8 @@ def main(argv: list[str] | None = None) -> int:
         _print_ngrams(corpus_data, args.ngram, args.ngram_field, args.ngram_top)
     elif args.keywords:
         _handle_keywords(corpus_data, args)
+    elif args.richness:
+        _handle_richness(corpus_data, args)
     else:
         _print_summary(corpus_data)
 
