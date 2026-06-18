@@ -1,0 +1,4 @@
+corpus,total_instructions,coarse_arith_to_mem,coarse_mem_to_arith,coarse_arith_mem_any,fine_vecfp_to_ld,fine_ld_to_vecfp,fine_vecfp_ld_any,second_vec_to_ld,second_ld_to_vec,second_vec_ld_any,coarse_arith_to_mem_rate,coarse_mem_to_arith_rate,coarse_arith_mem_any_rate,fine_vecfp_to_ld_rate,fine_ld_to_vecfp_rate,fine_vecfp_ld_any_rate,second_vec_to_ld_rate,second_ld_to_vec_rate,second_vec_ld_any_rate
+expert,23396,3003,3278,6281,1645,1342,2987,1659,1352,3011,0.128361,0.140115,0.268476,0.070314,0.057363,0.127677,0.070913,0.05779,0.128703
+llvm,8983,902,857,1759,198,216,414,198,216,414,0.100423,0.095413,0.195836,0.022044,0.024048,0.046092,0.022044,0.024048,0.046092
+apple,11642,1132,1119,2251,261,368,629,267,376,643,0.097243,0.096126,0.193368,0.022421,0.031612,0.054033,0.022936,0.0323,0.055236
