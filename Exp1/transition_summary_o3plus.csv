@@ -1,0 +1,8 @@
+corpus,total_instructions,coarse_arith_to_mem,coarse_mem_to_arith,coarse_arith_mem_any,fine_vecfp_to_ld,fine_ld_to_vecfp,fine_vecfp_ld_any,second_vec_to_ld,second_ld_to_vec,second_vec_ld_any,coarse_arith_to_mem_rate,coarse_mem_to_arith_rate,coarse_arith_mem_any_rate,fine_vecfp_to_ld_rate,fine_ld_to_vecfp_rate,fine_vecfp_ld_any_rate,second_vec_to_ld_rate,second_ld_to_vec_rate,second_vec_ld_any_rate
+expert,23396,3003,3278,6281,1645,1342,2987,1659,1352,3011,0.128361,0.140115,0.268476,0.070314,0.057363,0.127677,0.070913,0.05779,0.128703
+llvm_fixed_constK_o3plus,1250,213,210,423,167,174,341,167,174,341,0.170536,0.168135,0.338671,0.133707,0.139311,0.273018,0.133707,0.139311,0.273018
+llvm_fixed_varK_o3plus,374,10,14,24,8,12,20,8,12,20,0.02681,0.037534,0.064343,0.021448,0.032172,0.053619,0.021448,0.032172,0.053619
+llvm_variable_o3plus,1780,50,74,124,0,2,2,0,2,2,0.028106,0.041596,0.069702,0.0,0.001124,0.001124,0.0,0.001124,0.001124
+apple_fixed_constK_o3plus,1165,195,198,393,150,167,317,150,167,317,0.167526,0.170103,0.337629,0.128866,0.143471,0.272337,0.128866,0.143471,0.272337
+apple_fixed_varK_o3plus,1895,233,243,476,93,179,272,99,187,286,0.12302,0.1283,0.25132,0.049102,0.094509,0.143611,0.05227,0.098733,0.151003
+apple_variable_o3plus,2988,82,130,212,3,2,5,3,2,5,0.027452,0.043522,0.070974,0.001004,0.00067,0.001674,0.001004,0.00067,0.001674
