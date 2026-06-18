@@ -2,8 +2,13 @@
 """
 Exp1/split_corpus_by_bound.py
 =============================
-将编译器语料库按文件名前缀拆分为 fixed_bound 与 variable_bound 两个子语料库，
-以便分别导出 bigram 并对比不同边界条件下的 compute-to-load 转换密度。
+将编译器语料库按文件名前缀拆分为多个子语料库，以便按边界条件做分层对比：
+
+- fixed_constK：fixed_bound_tile_constK_*，K 维度在编译期固定
+- fixed_varK：fixed_bound_tile_varK_*，仅 M/N tile 固定，K 运行时可变
+- variable：variable_bound_*，典型通用实现，边界完全运行时确定
+
+输出位于 Exp1/data/subcorpora/。
 """
 
 import json
@@ -11,18 +16,31 @@ import sys
 from pathlib import Path
 
 
-def split_by_bound(corpus_data: dict) -> tuple[dict, dict]:
-    """将语料拆分为 fixed_bound 与 variable_bound 两部分。"""
-    fixed_files = {}
-    variable_files = {}
+def classify(filename: str) -> str | None:
+    """根据文件名前缀返回子语料库类别，无法分类返回 None。"""
+    if filename.startswith("fixed_bound_tile_constK"):
+        return "fixed_constK"
+    if filename.startswith("fixed_bound_tile_varK"):
+        return "fixed_varK"
+    if filename.startswith("variable_bound"):
+        return "variable"
+    return None
+
+
+def split_corpus(corpus_data: dict) -> dict[str, dict]:
+    """将语料拆分为多个子语料库。"""
+    groups: dict[str, dict[str, dict]] = {
+        "fixed_constK": {},
+        "fixed_varK": {},
+        "variable": {},
+    }
 
     for filename, file_data in corpus_data.get("files", {}).items():
-        if filename.startswith("fixed_bound"):
-            fixed_files[filename] = file_data
-        elif filename.startswith("variable_bound"):
-            variable_files[filename] = file_data
-        else:
+        category = classify(filename)
+        if category is None:
             print(f"Warning: unclassified file '{filename}', skipping.", file=sys.stderr)
+            continue
+        groups[category][filename] = file_data
 
     def build(files: dict) -> dict:
         return {
@@ -30,7 +48,7 @@ def split_by_bound(corpus_data: dict) -> tuple[dict, dict]:
             "files": files,
         }
 
-    return build(fixed_files), build(variable_files)
+    return {name: build(files) for name, files in groups.items()}
 
 
 def main() -> int:
@@ -46,20 +64,16 @@ def main() -> int:
             return 1
 
         corpus_data = json.loads(input_path.read_text(encoding="utf-8"))
-        fixed, variable = split_by_bound(corpus_data)
+        groups = split_corpus(corpus_data)
 
-        fixed_path = output_dir / f"{compiler}_fixed_bound.json"
-        variable_path = output_dir / f"{compiler}_variable_bound.json"
+        parts = []
+        for category, subcorpus in groups.items():
+            out_path = output_dir / f"{compiler}_{category}.json"
+            out_path.write_text(json.dumps(subcorpus, ensure_ascii=False), encoding="utf-8")
+            n_funcs = sum(len(f.get("functions", {})) for f in subcorpus["files"].values())
+            parts.append(f"{category}={len(subcorpus['files'])} files/{n_funcs} funcs")
 
-        fixed_path.write_text(json.dumps(fixed, ensure_ascii=False), encoding="utf-8")
-        variable_path.write_text(json.dumps(variable, ensure_ascii=False), encoding="utf-8")
-
-        fixed_n = sum(len(f.get("functions", {})) for f in fixed["files"].values())
-        variable_n = sum(len(f.get("functions", {})) for f in variable["files"].values())
-        print(
-            f"{compiler}: fixed={len(fixed['files'])} files/{fixed_n} funcs, "
-            f"variable={len(variable['files'])} files/{variable_n} funcs"
-        )
+        print(f"{compiler}: {', '.join(parts)}")
 
     print(f"Wrote subcorpora to {output_dir}")
     return 0

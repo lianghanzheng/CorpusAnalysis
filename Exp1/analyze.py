@@ -5,7 +5,10 @@ Exp1/analyze.py
 
 支持两层对比：
 1. 原始三语料库宏观对比（expert / llvm / apple）
-2. 按编译器边界条件细化的对比（expert / llvm_fixed / llvm_variable / apple_fixed / apple_variable）
+2. 按编译器边界条件细化的对比：
+   - fixed_constK：M/N/K 均在编译期固定
+   - fixed_varK：仅 M/N tile 固定，K 运行时可变
+   - variable：典型通用实现，边界完全运行时确定
 
 输入：由 tools.query.cli --ngram 2 导出的 bigram CSV（位于 Exp1/data/ 与 Exp1/data/subcorpora_ngrams/）。
 输出：Exp1/transition_summary.csv 与 Exp1/transition_summary_by_bound.csv。
@@ -172,9 +175,11 @@ def main() -> int:
 
     subgroup_configs: list[tuple[str, int, Path]] = [
         ("expert", 23396, data_dir),
-        ("llvm_fixed", 5862, subgroup_dir),
+        ("llvm_fixed_constK", 3371, subgroup_dir),
+        ("llvm_fixed_varK", 2491, subgroup_dir),
         ("llvm_variable", 3121, subgroup_dir),
-        ("apple_fixed", 7302, subgroup_dir),
+        ("apple_fixed_constK", 3284, subgroup_dir),
+        ("apple_fixed_varK", 4018, subgroup_dir),
         ("apple_variable", 4340, subgroup_dir),
     ]
 
