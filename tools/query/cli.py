@@ -39,6 +39,7 @@ from .keywords import (
     tag_distribution,
     tfidf_scores,
 )
+from .dispersion import dispersion_metrics
 from .plotting import plot_tag_distribution
 from .richness import conditional_entropy_by_tag, richness_metrics
 
@@ -60,9 +61,17 @@ examples:
   python -m tools.query.cli tagged.json --keywords --keywords-output tags.csv --keywords-format csv
   python -m tools.query.cli tagged.json --keywords --keywords-plot tags.png
   python -m tools.query.cli tagged.json --richness -o results/
+  python -m tools.query.cli tagged.json --dispersion -o results/
 """,
     )
     parser.add_argument("input", help="Input tagged corpus JSON file")
+    parser.add_argument(
+        "-o",
+        "--output",
+        metavar="PATH",
+        default=".",
+        help="Output directory or CSV prefix for export modes (default: current directory)",
+    )
     parser.add_argument(
         "--summary",
         action="store_true",
@@ -211,12 +220,18 @@ examples:
         default=100,
         help="Window size for MSTTR (default: 100)",
     )
+
+    # Dispersion
     parser.add_argument(
-        "-o",
-        "--richness-output",
-        metavar="PATH",
-        default=".",
-        help="Output directory or CSV prefix for richness files (default: current directory)",
+        "--dispersion",
+        action="store_true",
+        help="Compute dispersion metrics (R, Juilland's D, DP, ARF)",
+    )
+    parser.add_argument(
+        "--dispersion-field",
+        choices=["fine_tag", "coarse_tag", "second_level", "opcode"],
+        default="fine_tag",
+        help="Field for dispersion analysis (default: fine_tag)",
     )
     return parser
 
@@ -386,9 +401,46 @@ def _write_richness_csvs(
     print(f"Wrote conditional entropy to {entropy_csv}")
 
 
+def _write_dispersion_csv(
+    corpus_data: dict,
+    output_path: Path,
+    field: str,
+) -> None:
+    """将离散度指标写入 CSV。"""
+    rows = dispersion_metrics(corpus_data, field=field)
+    if output_path.suffix == ".csv":
+        csv_path = output_path.with_name(f"{output_path.stem}_dispersion.csv")
+    else:
+        output_path.mkdir(parents=True, exist_ok=True)
+        csv_path = output_path / "dispersion.csv"
+
+    csv_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(csv_path, "w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(
+            f,
+            fieldnames=[
+                "token",
+                "total_freq",
+                "range_count",
+                "range_ratio",
+                "juillands_d",
+                "dp",
+                "arf",
+            ],
+        )
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"Wrote dispersion metrics to {csv_path}")
+
+
+def _handle_dispersion(corpus_data: dict, args: argparse.Namespace) -> None:
+    output_path = Path(args.output)
+    _write_dispersion_csv(corpus_data, output_path, field=args.dispersion_field)
+
+
 def _handle_richness(corpus_data: dict, args: argparse.Namespace) -> None:
     fields = tuple(f.strip() for f in args.richness_fields.split(",") if f.strip())
-    output_path = Path(args.richness_output)
+    output_path = Path(args.output)
     _write_richness_csvs(
         corpus_data,
         output_path,
@@ -433,6 +485,8 @@ def main(argv: list[str] | None = None) -> int:
         _handle_keywords(corpus_data, args)
     elif args.richness:
         _handle_richness(corpus_data, args)
+    elif args.dispersion:
+        _handle_dispersion(corpus_data, args)
     else:
         _print_summary(corpus_data)
 

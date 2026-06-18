@@ -91,5 +91,25 @@ class TestQueryCLIKeywords(unittest.TestCase):
             corpus_path.unlink(missing_ok=True)
 
 
+    def test_dispersion_csv_output(self):
+        corpus_path = self._write_corpus(self._sample_corpus())
+        try:
+            with tempfile.TemporaryDirectory() as tmpdir:
+                output = Path(tmpdir) / "out.csv"
+                ret = cli.main([
+                    str(corpus_path),
+                    "--dispersion",
+                    "-o", str(output),
+                ])
+                self.assertEqual(ret, 0)
+                dispersion_csv = output.with_name("out_dispersion.csv")
+                self.assertTrue(dispersion_csv.exists())
+                text = dispersion_csv.read_text(encoding="utf-8")
+                self.assertIn("token,total_freq,range_count,range_ratio,juillands_d,dp,arf", text)
+                self.assertIn("NOP.ALL", text)
+        finally:
+            corpus_path.unlink(missing_ok=True)
+
+
 if __name__ == "__main__":
     unittest.main()
