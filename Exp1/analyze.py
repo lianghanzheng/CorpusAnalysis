@@ -3,15 +3,16 @@
 Exp1/analyze.py
 ==============================
 
-支持两层对比：
+支持三层对比：
 1. 原始三语料库宏观对比（expert / llvm / apple）
 2. 按编译器边界条件细化的对比：
    - fixed_constK：M/N/K 均在编译期固定
    - fixed_varK：仅 M/N tile 固定，K 运行时可变
    - variable：典型通用实现，边界完全运行时确定
+3. 上述每个子集的 O3+ 版本（仅保留 O3 / O3_aggressive，排除 O0 / O2）
 
 输入：由 tools.query.cli --ngram 2 导出的 bigram CSV（位于 Exp1/data/ 与 Exp1/data/subcorpora_ngrams/）。
-输出：Exp1/transition_summary.csv 与 Exp1/transition_summary_by_bound.csv。
+输出：Exp1/transition_summary.csv、Exp1/transition_summary_by_bound.csv、Exp1/transition_summary_o3plus.csv。
 
 转换密度 = 目标 bigram 出现次数 / (语料总指令数 - 1)
 """
@@ -183,11 +184,24 @@ def main() -> int:
         ("apple_variable", 4340, subgroup_dir),
     ]
 
+    o3plus_configs: list[tuple[str, int, Path]] = [
+        ("expert", 23396, data_dir),
+        ("llvm_fixed_constK_o3plus", 1250, subgroup_dir),
+        ("llvm_fixed_varK_o3plus", 374, subgroup_dir),
+        ("llvm_variable_o3plus", 1780, subgroup_dir),
+        ("apple_fixed_constK_o3plus", 1165, subgroup_dir),
+        ("apple_fixed_varK_o3plus", 1895, subgroup_dir),
+        ("apple_variable_o3plus", 2988, subgroup_dir),
+    ]
+
     original_rows = analyze_corpora(original_configs, "C3 compute-to-load transition analysis (original)")
     write_csv(original_rows, exp_dir / "transition_summary.csv")
 
     subgroup_rows = analyze_corpora(subgroup_configs, "C3 compute-to-load transition analysis (by bound type)")
     write_csv(subgroup_rows, exp_dir / "transition_summary_by_bound.csv")
+
+    o3plus_rows = analyze_corpora(o3plus_configs, "C3 compute-to-load transition analysis (O3+)")
+    write_csv(o3plus_rows, exp_dir / "transition_summary_o3plus.csv")
 
     return 0
 

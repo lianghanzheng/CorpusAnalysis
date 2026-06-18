@@ -54,14 +54,20 @@ python -m tools.query.cli annoted_corpus/apple-tagged.json \
 python Exp1/split_corpus_by_bound.py
 ```
 
-会在 `Exp1/data/subcorpora/` 下生成 6 个子语料库：
+会在 `Exp1/data/subcorpora/` 下生成 12 个子语料库（每个 bound 类型都有 O3+ 过滤版本）：
 
-- `llvm_fixed_constK.json`（K 维度编译期固定）
-- `llvm_fixed_varK.json`（仅 M/N tile 固定，K 可变）
+- `llvm_fixed_constK.json`
+- `llvm_fixed_constK_o3plus.json`
+- `llvm_fixed_varK.json`
+- `llvm_fixed_varK_o3plus.json`
 - `llvm_variable.json`
+- `llvm_variable_o3plus.json`
 - `apple_fixed_constK.json`
+- `apple_fixed_constK_o3plus.json`
 - `apple_fixed_varK.json`
+- `apple_fixed_varK_o3plus.json`
 - `apple_variable.json`
+- `apple_variable_o3plus.json`
 
 ### 3. 导出子语料库的 bigram CSV
 
@@ -109,7 +115,53 @@ python -m tools.query.cli Exp1/data/subcorpora/apple_variable.json \
     -o Exp1/data/subcorpora_ngrams/apple_variable_coarse_bigrams.csv
 ```
 
-### 4. 运行分析脚本
+### 4. 导出 O3+ 子语料库的 bigram CSV
+
+仅保留 `_O3` 与 `_O3_aggressive` 文件，排除 O0 / O2：
+
+```bash
+# LLVM O3+
+python -m tools.query.cli Exp1/data/subcorpora/llvm_fixed_constK_o3plus.json \
+    --ngram 2 --ngram-field fine_tag --ngram-top 500 \
+    -o Exp1/data/subcorpora_ngrams/llvm_fixed_constK_o3plus_fine_bigrams.csv
+python -m tools.query.cli Exp1/data/subcorpora/llvm_fixed_constK_o3plus.json \
+    --ngram 2 --ngram-field coarse_tag --ngram-top 500 \
+    -o Exp1/data/subcorpora_ngrams/llvm_fixed_constK_o3plus_coarse_bigrams.csv
+python -m tools.query.cli Exp1/data/subcorpora/llvm_fixed_varK_o3plus.json \
+    --ngram 2 --ngram-field fine_tag --ngram-top 500 \
+    -o Exp1/data/subcorpora_ngrams/llvm_fixed_varK_o3plus_fine_bigrams.csv
+python -m tools.query.cli Exp1/data/subcorpora/llvm_fixed_varK_o3plus.json \
+    --ngram 2 --ngram-field coarse_tag --ngram-top 500 \
+    -o Exp1/data/subcorpora_ngrams/llvm_fixed_varK_o3plus_coarse_bigrams.csv
+python -m tools.query.cli Exp1/data/subcorpora/llvm_variable_o3plus.json \
+    --ngram 2 --ngram-field fine_tag --ngram-top 500 \
+    -o Exp1/data/subcorpora_ngrams/llvm_variable_o3plus_fine_bigrams.csv
+python -m tools.query.cli Exp1/data/subcorpora/llvm_variable_o3plus.json \
+    --ngram 2 --ngram-field coarse_tag --ngram-top 500 \
+    -o Exp1/data/subcorpora_ngrams/llvm_variable_o3plus_coarse_bigrams.csv
+
+# Apple O3+
+python -m tools.query.cli Exp1/data/subcorpora/apple_fixed_constK_o3plus.json \
+    --ngram 2 --ngram-field fine_tag --ngram-top 500 \
+    -o Exp1/data/subcorpora_ngrams/apple_fixed_constK_o3plus_fine_bigrams.csv
+python -m tools.query.cli Exp1/data/subcorpora/apple_fixed_constK_o3plus.json \
+    --ngram 2 --ngram-field coarse_tag --ngram-top 500 \
+    -o Exp1/data/subcorpora_ngrams/apple_fixed_constK_o3plus_coarse_bigrams.csv
+python -m tools.query.cli Exp1/data/subcorpora/apple_fixed_varK_o3plus.json \
+    --ngram 2 --ngram-field fine_tag --ngram-top 500 \
+    -o Exp1/data/subcorpora_ngrams/apple_fixed_varK_o3plus_fine_bigrams.csv
+python -m tools.query.cli Exp1/data/subcorpora/apple_fixed_varK_o3plus.json \
+    --ngram 2 --ngram-field coarse_tag --ngram-top 500 \
+    -o Exp1/data/subcorpora_ngrams/apple_fixed_varK_o3plus_coarse_bigrams.csv
+python -m tools.query.cli Exp1/data/subcorpora/apple_variable_o3plus.json \
+    --ngram 2 --ngram-field fine_tag --ngram-top 500 \
+    -o Exp1/data/subcorpora_ngrams/apple_variable_o3plus_fine_bigrams.csv
+python -m tools.query.cli Exp1/data/subcorpora/apple_variable_o3plus.json \
+    --ngram 2 --ngram-field coarse_tag --ngram-top 500 \
+    -o Exp1/data/subcorpora_ngrams/apple_variable_o3plus_coarse_bigrams.csv
+```
+
+### 5. 运行分析脚本
 
 ```bash
 python Exp1/analyze.py
@@ -119,8 +171,9 @@ python Exp1/analyze.py
 
 - `Exp1/transition_summary.csv`：原始三语料库对比
 - `Exp1/transition_summary_by_bound.csv`：按边界条件（fixed_constK / fixed_varK / variable）细化的对比
+- `Exp1/transition_summary_o3plus.csv`：O3+ 过滤后的细化对比
 
-### 5. 可选：定性验证（KWIC）
+### 6. 可选：定性验证（KWIC）
 
 观察 `ARITH.VEC.FP` 周围的标签上下文：
 
@@ -135,16 +188,29 @@ python -m tools.query.cli annoted_corpus/apple-tagged.json \
     --kwic "ARITH.VEC.FP" --kwic-field fine_tag --kwic-window 3 --kwic-max 10
 ```
 
+### 7. 绘制归一化对比图
+
+```bash
+python Exp1/plot_normalized.py
+```
+
+会生成 `Exp1/normalized_comparison.png`：以 expert 为基线（=1.0，黑色虚线），将各编译器分组的 compute-to-load 转换密度以水平柱状图展示；蓝色代表 LLVM，橙色代表 Apple，斜线填充代表 O3+。
+
+![normalized comparison](normalized_comparison.png)
+
 ## 实验文件
 
 ```
 Exp1/
 ├── README.md                              # 本文件
 ├── analyze.py                             # 转换密度分析脚本
-├── split_corpus_by_bound.py               # 按边界条件拆分校 Compiler 语料库
+├── split_corpus_by_bound.py               # 按边界条件与优化级别拆分校 Compiler 语料库
+├── plot_normalized.py                     # 归一化对比图绘制脚本
 ├── transition_summary.csv                 # 原始三语料库结果
 ├── transition_summary_by_bound.csv        # 按边界条件细化结果
-└── data/                                  # 查询和处理过的数据
+├── transition_summary_o3plus.csv          # O3+ 过滤后的细化结果
+├── normalized_comparison.png              # 归一化对比图
+└── data                                   # 查询和处理过的数据
 ```
 
 ## 结论
@@ -167,32 +233,44 @@ Exp1/
 | fine ARITH.VEC.FP ↔ MEM-LD 转换密度 | **0.1277** | 0.1131 | 0.0120 | 0.0010 | 0.1039 | 0.0702 | 0.0014 |
 | second-level ARITH.VEC ↔ MEM-LD 转换密度 | **0.1287** | 0.1131 | 0.0120 | 0.0010 | 0.1039 | 0.0737 | 0.0014 |
 
-### 3. 解读
+### 3. O3+ 过滤后的细化对比
 
-1. **K 维度固定时编译器接近专家水平（粗粒度）**
-   - `llvm_fixed_constK` 的 coarse ARITH↔MEM 密度（0.2623）已非常接近 expert（0.2685），差距仅 **2.3%**。
-   - `apple_fixed_constK`（0.2553）也达到 expert 的 **95%**。
-   - 这说明当循环边界完全已知时，现代编译器在粗粒度计算-访存交错上已能生成与专家手写代码相近的结构。
+排除 O0 / O2，仅保留 O3 / O3_aggressive：
 
-2. **细粒度向量浮点-load 交错仍是专家优势区**
-   - 即使 `fixed_constK`，LLVM 的 fine-grained 密度（0.1131）仍低于 expert（0.1277），约为 **88.6%**。
-   - Apple `fixed_constK`（0.1039）约为 expert 的 **81.4%**。
-   - 这表明专家在单条 `fmla` 与 load 的微观调度上仍有优势，编译器即使完全展开也倾向于形成较长的 FMA 连续块。
+| 指标 | expert | llvm_fixed_constK_o3plus | llvm_fixed_varK_o3plus | llvm_variable_o3plus | apple_fixed_constK_o3plus | apple_fixed_varK_o3plus | apple_variable_o3plus |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 总指令数 | 23,396 | 1,250 | 374 | 1,780 | 1,165 | 1,895 | 2,988 |
+| coarse ARITH↔MEM 转换密度 | **0.2685** | **0.3387** | 0.0643 | 0.0697 | **0.3376** | 0.2513 | 0.0710 |
+| fine ARITH.VEC.FP ↔ MEM-LD 转换密度 | 0.1277 | **0.2730** | 0.0536 | 0.0011 | **0.2723** | 0.1436 | 0.0017 |
+| second-level ARITH.VEC ↔ MEM-LD 转换密度 | 0.1287 | **0.2730** | 0.0536 | 0.0011 | **0.2723** | 0.1510 | 0.0017 |
 
-3. **K 维度可变显著削弱编译器向量化与交错**
-   - `llvm_fixed_varK` 的 fine-grained 密度（0.0120）仅为 `llvm_fixed_constK`（0.1131）的 **10.6%**。
-   - `apple_fixed_varK`（0.0702）是 `apple_fixed_constK`（0.1039）的 **67.6%**，下降幅度小于 LLVM，但仍明显。
-   - 说明 K 维度是否固定是决定编译器能否进行紧密向量化 software-pipelining 的关键因素。
+### 4. 解读
 
-4. **variable-bound 场景几乎完全放弃向量交错**
-   - `llvm_variable` 与 `apple_variable` 的 fine ARITH.VEC.FP ↔ MEM-LD 密度均接近 0（0.0010 / 0.0014）。
-   - 这与前文一致：边界完全未知时，编译器退化为保守的标量循环。
+1. **O3+ fixed_constK 的 compute-to-load 密度反超专家**
+   - LLVM `fixed_constK_o3plus` 的 fine-grained 密度（0.2730）是 expert（0.1277）的 **2.14 倍**。
+   - Apple `fixed_constK_o3plus`（0.2723）是 expert 的 **2.13 倍**。
+   - 粗粒度 ARITH↔MEM 密度也显著高于 expert（0.3387 vs 0.2685；0.3376 vs 0.2685）。
+   - 这说明：在循环边界完全已知且开启最高优化时，编译器生成的代码比专家手写代码更频繁地交错计算与访存。
 
-**在细粒度向量浮点-load 交错上专家仍有优势；在粗粒度上，只有当编译器面对不完全固定的循环边界时，专家优势才显著**。
+2. **O3+ fixed_varK 仍落后于 fixed_constK**
+   - LLVM `fixed_varK_o3plus` 的 fine-grained 密度（0.0536）仅为 `fixed_constK_o3plus`（0.2730）的 **19.6%**。
+   - Apple `fixed_varK_o3plus`（0.1436）是 `fixed_constK_o3plus`（0.2723）的 **52.7%**。
+   - 说明即使排除 O0/O2，K 维度是否固定仍是决定编译器能否生成紧密 software-pipelining 的关键。
 
-### 4. 局限
+3. **variable-bound 在 O3+ 下仍几乎无向量交错**
+   - `llvm_variable_o3plus` 与 `apple_variable_o3plus` 的 fine ARITH.VEC.FP ↔ MEM-LD 密度仍接近 0。
+   - 说明通用实现（边界运行时确定）下，O3 优化不足以触发紧密的向量化交错。
+
+4. **对声明的再修正**
+   - 早期“专家转换密度更高”的结论在 **fixed_constK + O3+** 场景下被逆转。
+   - 更准确的说法是：**专家代码的转换密度稳定地高于编译器在边界不完全已知或低优化级别下的输出；但当编译器获得完全固定的循环边界并开启 O3+ 优化时，其生成的 micro-kernel 可以达到甚至超过专家的 compute-to-load 转换密度**。
+   - 这提示 C3 若作为“专家优于编译器”的普适性声明，需要限定边界条件；在 ideal 条件下，编译器已能在该指标上追平或反超。
+
+### 5. 局限
 
 - 本实验仍为**宏观语料库层面**的对比，未控制单个函数/内核的尺度差异。
-- 专家语料包含更多函数（640 vs 12/12/20），但语料整体已聚焦在单精度浮点矩阵乘法上。
+- O3+ `fixed_constK` 子集仅含 6 个函数，样本量较小。
+- 专家语料包含更多函数（640 vs 6/6/10），但语料整体已聚焦在单精度浮点矩阵乘法上。
+- 转换密度高不等于性能高；未考虑寄存器压力、load 延迟隐藏、指令吞吐、cache 行为等因素。
 - 未区分 prefetched load 与普通 load 对软件流水效果的差异。
-- 未进一步区分不同 tile 尺寸（4x4、6x16、8x8）与优化级别（O0/O2/O3/aggressive）的影响。
+- 未进一步区分 O3 与 O3_aggressive 的差异。

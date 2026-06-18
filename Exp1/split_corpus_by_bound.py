@@ -8,6 +8,9 @@ Exp1/split_corpus_by_bound.py
 - fixed_varK：fixed_bound_tile_varK_*，仅 M/N tile 固定，K 运行时可变
 - variable：variable_bound_*，典型通用实现，边界完全运行时确定
 
+同时生成每个子语料库的 O3+ 版本（仅保留 `_O3` 与 `_O3_aggressive` 文件），
+用于排除低优化级别对编译器能力的稀释。
+
 输出位于 Exp1/data/subcorpora/。
 """
 
@@ -27,8 +30,14 @@ def classify(filename: str) -> str | None:
     return None
 
 
+def is_o3plus(filename: str) -> bool:
+    """判断文件名是否对应 O3 或 O3_aggressive 优化级别。"""
+    stem = filename.replace(".dis.s", "")
+    return stem.endswith("_O3") or stem.endswith("_O3_aggressive")
+
+
 def split_corpus(corpus_data: dict) -> dict[str, dict]:
-    """将语料拆分为多个子语料库。"""
+    """将语料拆分为多个子语料库，并附带 O3+ 过滤版本。"""
     groups: dict[str, dict[str, dict]] = {
         "fixed_constK": {},
         "fixed_varK": {},
@@ -48,7 +57,13 @@ def split_corpus(corpus_data: dict) -> dict[str, dict]:
             "files": files,
         }
 
-    return {name: build(files) for name, files in groups.items()}
+    result: dict[str, dict] = {}
+    for name, files in groups.items():
+        result[name] = build(files)
+        o3plus_files = {f: d for f, d in files.items() if is_o3plus(f)}
+        result[f"{name}_o3plus"] = build(o3plus_files)
+
+    return result
 
 
 def main() -> int:
