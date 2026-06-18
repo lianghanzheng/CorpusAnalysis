@@ -7,7 +7,7 @@ AArch64 汇编语料库多粒度标注工具集。将 `llvm-objdump -d` 输出�
 - **汇编解析** (`tools/mark/asm_parser.py`)：解析 `llvm-objdump -d` 输出，提取指令、label、函数边界。
 - **标签体系** (`tools/tag_taxonomy.py`)：基于 YAML 配置的多层级 AArch64 标签树，支持 `ARITH.VEC.FP`、`MEM-LD.SCALAR` 等细粒度标签。
 - **语料标注** (`tools/mark/`)：将原始指令映射为标签，对歧义指令（如 `fmla`/`add`）根据操作数寄存器动态消解为向量/标量。
-- **语料查询** (`tools/query/`)：对已标注语料做统计、筛选、排序、KWIC、N-Gram、Keywords 分析和标量/向量分布分析。
+- **语料查询** (`tools/query/`)：对已标注语料做统计、筛选、排序、KWIC、N-Gram、Keywords、丰富度（Richness）和离散度（Dispersion）分析。
 - **持久化** (`tools/corpus_io.py`)：支持导出为 JSON / JSONL / CSV。
 
 ## 安装
@@ -114,6 +114,33 @@ python -m tools.query.cli expert_tagged.json --keywords --keywords-plot tags.png
 python -m tools.query.cli expert_tagged.json --keywords --keywords-vs compiler_tagged.json --keywords-top 15
 ```
 
+丰富度（Richness / TTR）分析：
+
+```bash
+# 默认生成 richness.csv 与 conditional_entropy.csv
+python -m tools.query.cli expert_tagged.json --richness
+
+# 指定输出目录或 CSV 前缀
+python -m tools.query.cli expert_tagged.json --richness -o results/
+
+# 自定义 TTR 字段与 MSTTR 窗口
+python -m tools.query.cli expert_tagged.json \
+    --richness \
+    --richness-fields opcode,fine_tag \
+    --richness-msttr-window 50 \
+    -o out.csv
+```
+
+离散度（Dispersion：R、Juilland's D、DP、ARF）分析：
+
+```bash
+# 默认按 fine_tag 计算，生成 dispersion.csv
+python -m tools.query.cli expert_tagged.json --dispersion
+
+# 按 opcode 计算离散度
+python -m tools.query.cli expert_tagged.json --dispersion --dispersion-field opcode -o results/
+```
+
 ## 项目结构
 
 ```
@@ -136,6 +163,8 @@ ArmAsmCorpus/
 │       ├── kwic.py         # KWIC 查询
 │       ├── ngram.py        # N-Gram 查询
 │       ├── keywords.py     # Keywords 分析
+│       ├── richness.py     # 丰富度分析（TTR / MSTTR / 条件熵）
+│       ├── dispersion.py   # 离散度分析（R / Juilland's D / DP / ARF）
 │       ├── plotting.py     # 长尾分布绘图
 │       └── cli.py          # 查询 CLI 入口
 └── tests/                  # 单元测试
@@ -182,5 +211,5 @@ tools/mark/marking.py
 tools/corpus_io.py ──▶ JSON / JSONL / CSV
     │
     ▼
-tools/query/{query,kwic,ngram,keywords,plotting}.py ──▶ 统计 / 筛选 / 排序 / KWIC / N-Gram / Keywords / 绘图
+tools/query/{query,kwic,ngram,keywords,richness,dispersion,plotting}.py ──▶ 统计 / 筛选 / 排序 / KWIC / N-Gram / Keywords / 丰富度 / 离散度 / 绘图
 ```
