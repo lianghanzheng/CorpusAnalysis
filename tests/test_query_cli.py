@@ -111,5 +111,23 @@ class TestQueryCLIKeywords(unittest.TestCase):
             corpus_path.unlink(missing_ok=True)
 
 
+    def test_ngram_csv_output(self):
+        corpus_path = self._write_corpus(self._sample_corpus())
+        try:
+            with tempfile.TemporaryDirectory() as tmpdir:
+                output = Path(tmpdir) / "out.csv"
+                ret = cli.main([
+                    str(corpus_path),
+                    "--ngram", "2",
+                    "-o", str(output),
+                ])
+                self.assertEqual(ret, 0)
+                self.assertTrue(output.exists())
+                text = output.read_text(encoding="utf-8")
+                self.assertIn("rank,ngram,count", text)
+        finally:
+            corpus_path.unlink(missing_ok=True)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -100,7 +100,7 @@ def format_kwic_match(match: KWICMatch, tag_field: str = "fine_tag") -> str:
     """将 KWICMatch 格式化为易读的单行字符串。
 
     示例输出：
-        file.dis.s :: _foo @ 0x1044 | MEM-LD.SCALAR ldr | ARITH.SCALAR.INT add CTRL.INDIRECT ret
+        file.dis.s :: _foo @ 0x1044 | MEM.LD.SCALAR ldr | ARITH.SCALAR.INT add CTRL.INDIRECT ret
     """
     left_tags = [getattr(mi, tag_field) for mi in match.left]
     right_tags = [getattr(mi, tag_field) for mi in match.right]

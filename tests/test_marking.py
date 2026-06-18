@@ -58,8 +58,8 @@ class TestDisambiguateByOperands(unittest.TestCase):
 
     def test_non_ambiguous_returns_unchanged(self):
         self.assertEqual(
-            disambiguate_by_operands("ldr", "MEM-LD.SCALAR", "x0, [sp]"),
-            "MEM-LD.SCALAR",
+            disambiguate_by_operands("ldr", "MEM.LD.SCALAR", "x0, [sp]"),
+            "MEM.LD.SCALAR",
         )
 
     def test_fmov_scalar(self):
@@ -131,7 +131,7 @@ class TestMarkFile(unittest.TestCase):
             self.assertEqual(len(foo), 4)
             self.assertEqual(foo[0].fine_tag, "NOP.ALL")
             self.assertEqual(foo[1].fine_tag, "ARITH.SCALAR.INT")
-            self.assertEqual(foo[2].fine_tag, "MEM-LD.SCALAR")
+            self.assertEqual(foo[2].fine_tag, "MEM.LD.SCALAR")
             self.assertEqual(foo[3].fine_tag, "CTRL.INDIRECT")
 
             bar = functions["_bar"]

@@ -59,7 +59,7 @@ class TestTagTaxonomy(unittest.TestCase):
         tags = TAXONOMY.all_tags()
         for name in ["ARITH", "MEM", "CTRL", "LOGIC", "SHIFT", "CMP", "MOVE", "PREF", "NOP", "UNK"]:
             self.assertIn(name, tags)
-        for name in ["ARITH.VEC.FP", "MEM-LD.VEC", "CMP.FP"]:
+        for name in ["ARITH.VEC.FP", "MEM.LD.VEC", "CMP.FP"]:
             self.assertIn(name, tags)
 
     def test_all_coarse(self):
@@ -69,18 +69,18 @@ class TestTagTaxonomy(unittest.TestCase):
         self.assertIn("MEM", coarse)
         self.assertIn("UNK", coarse)
         self.assertNotIn("ARITH.VEC", coarse)
-        self.assertNotIn("MEM-LD.SCALAR", coarse)
+        self.assertNotIn("MEM.LD.SCALAR", coarse)
 
     def test_subtree_tags(self):
         """subtree_tags should include root and all descendants."""
         sub = set(TAXONOMY.subtree_tags("MEM"))
         self.assertIn("MEM", sub)
-        self.assertIn("MEM-LD", sub)
-        self.assertIn("MEM-LD.SCALAR", sub)
-        self.assertIn("MEM-LD.VEC", sub)
-        self.assertIn("MEM-ST", sub)
-        self.assertIn("MEM-ST.SCALAR", sub)
-        self.assertIn("MEM-ST.VEC", sub)
+        self.assertIn("MEM.LD", sub)
+        self.assertIn("MEM.LD.SCALAR", sub)
+        self.assertIn("MEM.LD.VEC", sub)
+        self.assertIn("MEM.ST", sub)
+        self.assertIn("MEM.ST.SCALAR", sub)
+        self.assertIn("MEM.ST.VEC", sub)
         self.assertNotIn("ARITH", sub)
 
     # ---------- Negative / Edge cases ----------
@@ -127,7 +127,7 @@ class TestUtilityFunctions(unittest.TestCase):
 
     def test_coarse_tag_vector(self):
         self.assertEqual(coarse_tag("ARITH.VEC.FP"), "ARITH")
-        self.assertEqual(coarse_tag("MEM-LD.VEC"), "MEM")
+        self.assertEqual(coarse_tag("MEM.LD.VEC"), "MEM")
 
     def test_coarse_tag_scalar(self):
         self.assertEqual(coarse_tag("ARITH.SCALAR.INT"), "ARITH")
@@ -140,7 +140,7 @@ class TestUtilityFunctions(unittest.TestCase):
 
     def test_second_level_tag_vector(self):
         self.assertEqual(second_level_tag("ARITH.VEC.FP"), "ARITH.VEC")
-        self.assertEqual(second_level_tag("MEM-LD.VEC"), "MEM-LD")
+        self.assertEqual(second_level_tag("MEM.LD.VEC"), "MEM.LD")
 
     def test_second_level_tag_scalar(self):
         self.assertEqual(second_level_tag("ARITH.SCALAR.INT"), "ARITH.SCALAR")
@@ -164,7 +164,7 @@ class TestUtilityFunctions(unittest.TestCase):
 
     def test_is_under_true(self):
         self.assertTrue(is_under("ARITH.VEC.INT", "ARITH"))
-        self.assertTrue(is_under("MEM-ST.SCALAR", "MEM"))
+        self.assertTrue(is_under("MEM.ST.SCALAR", "MEM"))
         self.assertTrue(is_under("CMP.FP", "CMP"))
 
     def test_is_under_false(self):
@@ -182,8 +182,8 @@ class TestUtilityFunctions(unittest.TestCase):
 
     def test_subtree_of_mem(self):
         sub = subtree_of("MEM")
-        self.assertIn("MEM-LD.SCALAR", sub)
-        self.assertIn("MEM-ST.VEC", sub)
+        self.assertIn("MEM.LD.SCALAR", sub)
+        self.assertIn("MEM.ST.VEC", sub)
         self.assertNotIn("ARITH.SCALAR.INT", sub)
 
     # ---------- Negative / Edge cases ----------
@@ -259,10 +259,10 @@ class TestFineMap(unittest.TestCase):
                 self.assertEqual(FINE_MAP[op], "ARITH")
 
     def test_memory_opcodes(self):
-        self.assertEqual(FINE_MAP["ldr"], "MEM-LD.SCALAR")
-        self.assertEqual(FINE_MAP["ld1"], "MEM-LD.VEC")
-        self.assertEqual(FINE_MAP["str"], "MEM-ST.SCALAR")
-        self.assertEqual(FINE_MAP["st1w"], "MEM-ST.VEC")
+        self.assertEqual(FINE_MAP["ldr"], "MEM.LD.SCALAR")
+        self.assertEqual(FINE_MAP["ld1"], "MEM.LD.VEC")
+        self.assertEqual(FINE_MAP["str"], "MEM.ST.SCALAR")
+        self.assertEqual(FINE_MAP["st1w"], "MEM.ST.VEC")
 
     def test_control_opcodes(self):
         self.assertEqual(FINE_MAP["b"], "CTRL.DIRECT")
@@ -299,11 +299,11 @@ class TestTaxonomyConstruction(unittest.TestCase):
         self.assertEqual(vec_leaves, {"ARITH.VEC.FP", "ARITH.VEC.INT", "ARITH.VEC.PERMUTE", "ARITH.VEC.SVE"})
 
     def test_mem_ld_st_symmetry(self):
-        """MEM-LD and MEM-ST should have symmetric scalar/vector leaves."""
-        ld_leaves = {n.name for n in TAXONOMY.leaves_under("MEM-LD")}
-        st_leaves = {n.name for n in TAXONOMY.leaves_under("MEM-ST")}
-        self.assertEqual(ld_leaves, {"MEM-LD.SCALAR", "MEM-LD.VEC"})
-        self.assertEqual(st_leaves, {"MEM-ST.SCALAR", "MEM-ST.VEC"})
+        """MEM.LD and MEM.ST should have symmetric scalar/vector leaves."""
+        ld_leaves = {n.name for n in TAXONOMY.leaves_under("MEM.LD")}
+        st_leaves = {n.name for n in TAXONOMY.leaves_under("MEM.ST")}
+        self.assertEqual(ld_leaves, {"MEM.LD.SCALAR", "MEM.LD.VEC"})
+        self.assertEqual(st_leaves, {"MEM.ST.SCALAR", "MEM.ST.VEC"})
 
     def test_unk_is_leaf(self):
         """UNK should be a standalone leaf node."""

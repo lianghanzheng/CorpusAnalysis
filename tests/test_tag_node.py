@@ -41,7 +41,7 @@ class TestTagNode(unittest.TestCase):
     def test_coarse(self):
         """coarse should return the top-level root."""
         self.assertEqual(TAXONOMY.find("ARITH.VEC.FP").coarse.name, "ARITH")
-        self.assertEqual(TAXONOMY.find("MEM-LD.SCALAR").coarse.name, "MEM")
+        self.assertEqual(TAXONOMY.find("MEM.LD.SCALAR").coarse.name, "MEM")
         self.assertEqual(TAXONOMY.find("NOP.ALL").coarse.name, "NOP")
 
     def test_depth(self):

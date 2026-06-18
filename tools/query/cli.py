@@ -69,7 +69,7 @@ examples:
         "-o",
         "--output",
         metavar="PATH",
-        default=".",
+        default=None,
         help="Output directory or CSV prefix for export modes (default: current directory)",
     )
     parser.add_argument(
@@ -306,6 +306,26 @@ def _print_ngrams(corpus_data: dict, n: int, field: str, top_k: int) -> None:
         print(f"  {count:6d}  {format_ngram(ngram)}")
 
 
+def _write_ngrams_csv(
+    corpus_data: dict,
+    output_path: Path,
+    n: int,
+    field: str,
+    top_k: int,
+) -> None:
+    """将 top N-gram 写入 CSV。"""
+    top = top_ngrams(corpus_data, n=n, field=field, top_k=top_k)
+    if output_path.suffix != ".csv":
+        output_path = output_path / "ngrams.csv"
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(output_path, "w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=["rank", "ngram", "count"])
+        writer.writeheader()
+        for rank, (ngram, count) in enumerate(top, start=1):
+            writer.writerow({"rank": rank, "ngram": format_ngram(ngram), "count": count})
+    print(f"Wrote {len(top)} {n}-grams to {output_path}")
+
+
 def _write_distribution_csv(
     corpus_data: dict,
     output_path: Path,
@@ -434,13 +454,13 @@ def _write_dispersion_csv(
 
 
 def _handle_dispersion(corpus_data: dict, args: argparse.Namespace) -> None:
-    output_path = Path(args.output)
+    output_path = Path(args.output) if args.output else Path(".")
     _write_dispersion_csv(corpus_data, output_path, field=args.dispersion_field)
 
 
 def _handle_richness(corpus_data: dict, args: argparse.Namespace) -> None:
     fields = tuple(f.strip() for f in args.richness_fields.split(",") if f.strip())
-    output_path = Path(args.output)
+    output_path = Path(args.output) if args.output else Path(".")
     _write_richness_csvs(
         corpus_data,
         output_path,
@@ -480,7 +500,16 @@ def main(argv: list[str] | None = None) -> int:
             args.kwic_max,
         )
     elif args.ngram:
-        _print_ngrams(corpus_data, args.ngram, args.ngram_field, args.ngram_top)
+        if args.output:
+            _write_ngrams_csv(
+                corpus_data,
+                Path(args.output),
+                args.ngram,
+                args.ngram_field,
+                args.ngram_top,
+            )
+        else:
+            _print_ngrams(corpus_data, args.ngram, args.ngram_field, args.ngram_top)
     elif args.keywords:
         _handle_keywords(corpus_data, args)
     elif args.richness:

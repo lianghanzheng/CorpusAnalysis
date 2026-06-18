@@ -5,7 +5,7 @@ AArch64 汇编语料库多粒度标注工具集。将 `llvm-objdump -d` 输出�
 ## 功能
 
 - **汇编解析** (`tools/mark/asm_parser.py`)：解析 `llvm-objdump -d` 输出，提取指令、label、函数边界。
-- **标签体系** (`tools/tag_taxonomy.py`)：基于 YAML 配置的多层级 AArch64 标签树，支持 `ARITH.VEC.FP`、`MEM-LD.SCALAR` 等细粒度标签。
+- **标签体系** (`tools/tag_taxonomy.py`)：基于 YAML 配置的多层级 AArch64 标签树，支持 `ARITH.VEC.FP`、`MEM.LD.SCALAR` 等细粒度标签。
 - **语料标注** (`tools/mark/`)：将原始指令映射为标签，对歧义指令（如 `fmla`/`add`）根据操作数寄存器动态消解为向量/标量。
 - **语料查询** (`tools/query/`)：对已标注语料做统计、筛选、排序、KWIC、N-Gram、Keywords、丰富度（Richness）和离散度（Dispersion）分析。
 - **持久化** (`tools/corpus_io.py`)：支持导出为 JSON / JSONL / CSV。
@@ -94,8 +94,12 @@ python -m tools.query.cli expert_tagged.json --kwic "fmla" --kwic-field opcode -
 N-Gram：
 
 ```bash
+# 终端输出
 python -m tools.query.cli expert_tagged.json --ngram 3 --ngram-top 20
 python -m tools.query.cli expert_tagged.json --ngram 2 --ngram-field opcode --ngram-top 10
+
+# 导出为 CSV
+python -m tools.query.cli expert_tagged.json --ngram 3 --ngram-top 20 -o ngrams.csv
 ```
 
 Keywords（关键词 / 长尾分析）：

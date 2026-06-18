@@ -34,22 +34,22 @@ taxonomy:
   MEM:
     description: "内存访问"
     children:
-      MEM-LD:
+      MEM.LD:
         description: "Load"
         children:
-          MEM-LD.SCALAR:
+          MEM.LD.SCALAR:
             description: "标量加载"
             examples: ["ldr", "ldp", "ldur", "ldnp"]
-          MEM-LD.VEC:
+          MEM.LD.VEC:
             description: "向量加载"
             examples: ["ld1", "ld2", "ld3", "ld4", "ld1r", "ld2r", "ld1rqw", "ld1rw", "ld1w"]
-      MEM-ST:
+      MEM.ST:
         description: "Store"
         children:
-          MEM-ST.SCALAR:
+          MEM.ST.SCALAR:
             description: "标量存储"
             examples: ["str", "stp", "stur", "stnp"]
-          MEM-ST.VEC:
+          MEM.ST.VEC:
             description: "向量存储"
             examples: ["st1", "st2", "st3", "st4", "st1w"]
 
@@ -184,29 +184,29 @@ fine_map:
   msub: "ARITH"
 
   # ----- MEM -----
-  ldr: "MEM-LD.SCALAR"
-  ldp: "MEM-LD.SCALAR"
-  ldur: "MEM-LD.SCALAR"
-  ldnp: "MEM-LD.SCALAR"
-  ld1: "MEM-LD.VEC"
-  ld2: "MEM-LD.VEC"
-  ld3: "MEM-LD.VEC"
-  ld4: "MEM-LD.VEC"
-  ld1r: "MEM-LD.VEC"
-  ld2r: "MEM-LD.VEC"
-  ld1rqw: "MEM-LD.VEC"
-  ld1rw: "MEM-LD.VEC"
-  ld1w: "MEM-LD.VEC"
+  ldr: "MEM.LD.SCALAR"
+  ldp: "MEM.LD.SCALAR"
+  ldur: "MEM.LD.SCALAR"
+  ldnp: "MEM.LD.SCALAR"
+  ld1: "MEM.LD.VEC"
+  ld2: "MEM.LD.VEC"
+  ld3: "MEM.LD.VEC"
+  ld4: "MEM.LD.VEC"
+  ld1r: "MEM.LD.VEC"
+  ld2r: "MEM.LD.VEC"
+  ld1rqw: "MEM.LD.VEC"
+  ld1rw: "MEM.LD.VEC"
+  ld1w: "MEM.LD.VEC"
 
-  str: "MEM-ST.SCALAR"
-  stp: "MEM-ST.SCALAR"
-  stur: "MEM-ST.SCALAR"
-  stnp: "MEM-ST.SCALAR"
-  st1: "MEM-ST.VEC"
-  st2: "MEM-ST.VEC"
-  st3: "MEM-ST.VEC"
-  st4: "MEM-ST.VEC"
-  st1w: "MEM-ST.VEC"
+  str: "MEM.ST.SCALAR"
+  stp: "MEM.ST.SCALAR"
+  stur: "MEM.ST.SCALAR"
+  stnp: "MEM.ST.SCALAR"
+  st1: "MEM.ST.VEC"
+  st2: "MEM.ST.VEC"
+  st3: "MEM.ST.VEC"
+  st4: "MEM.ST.VEC"
+  st1w: "MEM.ST.VEC"
 
   # ----- CTRL -----
   b: "CTRL.DIRECT"

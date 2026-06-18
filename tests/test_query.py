@@ -38,6 +38,17 @@ class TestComputeFunctionStats(unittest.TestCase):
         self.assertEqual(stats.total_ops, 0)
         self.assertEqual(stats.max_arith_chain, 0)
 
+    def test_mem_ratios(self):
+        seq = [
+            MarkedInstruction(0x1040, "ldr", "MEM.LD.SCALAR", "MEM", "x0, [sp]"),
+            MarkedInstruction(0x1044, "ld1", "MEM.LD.VEC", "MEM", "v0.16b, [x0]"),
+            MarkedInstruction(0x1048, "str", "MEM.ST.SCALAR", "MEM", "x0, [sp]"),
+            MarkedInstruction(0x104C, "nop", "NOP.ALL", "NOP", ""),
+        ]
+        stats = compute_function_stats(seq)
+        self.assertEqual(stats.mem_ld_ratio, 0.5)
+        self.assertEqual(stats.mem_st_ratio, 0.25)
+
 
 class TestCorpusSummary(unittest.TestCase):
     def test_summary(self):

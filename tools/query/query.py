@@ -61,8 +61,8 @@ def compute_function_stats(marked_seq: List[MarkedInstruction]) -> FunctionStats
     arith_vec = sum(c for tag, c in fine_counts.items() if tag.startswith("ARITH.VEC"))
     arith_scalar = sum(c for tag, c in fine_counts.items() if tag.startswith("ARITH.SCALAR"))
 
-    mem_ld = coarse_counts.get("MEM-LD", 0)
-    mem_st = coarse_counts.get("MEM-ST", 0)
+    mem_ld = sum(c for tag, c in fine_counts.items() if tag.startswith("MEM.LD"))
+    mem_st = sum(c for tag, c in fine_counts.items() if tag.startswith("MEM.ST"))
     ctrl = coarse_counts.get("CTRL", 0)
 
     # 最长连续 ARITH 链
@@ -108,7 +108,7 @@ def corpus_summary(corpus_data: Dict[str, Dict]) -> Dict:
                 coarse_counts[mi.coarse_tag] += 1
                 fine_counts[mi.fine_tag] += 1
                 if mi.fine_tag.startswith(
-                    ("ARITH.VEC", "MEM-LD.VEC", "MEM-ST.VEC", "LOGIC.VEC")
+                    ("ARITH.VEC", "MEM.LD.VEC", "MEM.ST.VEC", "LOGIC.VEC")
                 ):
                     vec_count += 1
                 else:
@@ -208,7 +208,7 @@ def scalar_vector_distribution(corpus_data: Dict[str, Dict]) -> Dict:
         for seq in fd["functions"].values():
             for mi in seq:
                 if mi.fine_tag.startswith(
-                    ("ARITH.VEC", "MEM-LD.VEC", "MEM-ST.VEC", "LOGIC.VEC")
+                    ("ARITH.VEC", "MEM.LD.VEC", "MEM.ST.VEC", "LOGIC.VEC")
                 ):
                     total_vec += 1
                 else:

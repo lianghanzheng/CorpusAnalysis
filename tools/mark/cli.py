@@ -110,8 +110,8 @@ def _print_summary(data: Dict[str, Dict]) -> None:
                 fine_counts[mi.fine_tag] += 1
                 if (
                     mi.fine_tag.startswith("ARITH.VEC")
-                    or mi.fine_tag.startswith("MEM-LD.VEC")
-                    or mi.fine_tag.startswith("MEM-ST.VEC")
+                    or mi.fine_tag.startswith("MEM.LD.VEC")
+                    or mi.fine_tag.startswith("MEM.ST.VEC")
                     or mi.fine_tag.startswith("LOGIC.VEC")
                 ):
                     vec_count += 1
