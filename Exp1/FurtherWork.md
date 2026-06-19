@@ -177,3 +177,7 @@ python Exp1/plot_further_ngrams.py
 5. ARITH-MEM 之外，`ARITH -> ARITH` burst、`MEM -> MEM` burst、prefetch、标量控制流等模式同样统计显著，且在不同语料间差异明显。
 
 下一步应通过**两尺度对比**、**3-gram 流水线指标**和**扩展模式族分析**，把初步 demo 提升为更有说服力的结论。
+
+---
+
+**注意**：Exp1 已冻结。上述改进方向将在新的实验目录（如 `Exp2/`）中实施，不会修改本文件或 `Exp1/` 下的脚本与数据。冻结状态与复现信息见 [`ARCHIVE.md`](./ARCHIVE.md)。
