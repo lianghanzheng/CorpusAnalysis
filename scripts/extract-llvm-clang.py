@@ -28,6 +28,10 @@ ARCH = "armv8-a+simd"
 
 OUT.mkdir(parents=True, exist_ok=True)
 
+# Remove stale .dis.s files so that source renames/deletions are reflected
+for stale in OUT.glob("*.dis.s"):
+    stale.unlink()
+
 VARIANTS = [
     ("O2", ["-O2"]),
     ("O3", ["-O3"]),
@@ -85,6 +89,12 @@ for src in KERNELS:
 
 # Cleanup temp object
 Path(tmp_o).unlink(missing_ok=True)
+
+print(
+    f"\nDone: {len(KERNELS)} sources, "
+    f"{len(KERNELS) * len(VARIANTS) - len(failed)} .dis.s files, "
+    f"{len(failed)} failures."
+)
 
 if failed:
     sys.exit(1)
