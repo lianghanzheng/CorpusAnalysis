@@ -25,7 +25,7 @@ class FullKernelTests(CompilerSourceTestCase):
             ctypes.POINTER(ctypes.c_float),
         ]
         func = self.compile_and_load(
-            f"3_full_kernel/{src_name}", func_name, argtypes
+            f"L3/3_full_kernel/{src_name}", func_name, argtypes
         )
 
         for M, N, K in test_cases:

@@ -54,4 +54,4 @@ ACL_ISA       := armv8-a
 # Kernel source location
 # ---------------------------------------------------------------------------
 
-SRC_DIR       := ../../corpus/compiler/sources/3_full_kernel
+SRC_DIR       := ../../corpus/compiler/sources/L3/3_full_kernel

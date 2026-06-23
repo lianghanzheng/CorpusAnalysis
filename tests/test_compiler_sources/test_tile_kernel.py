@@ -26,7 +26,7 @@ class TileKernelTests(CompilerSourceTestCase):
             ctypes.POINTER(ctypes.c_float),
         ]
         func = self.compile_and_load(
-            f"2_tile_kernel/{src_name}", func_name, argtypes
+            f"L3/2_tile_kernel/{src_name}", func_name, argtypes
         )
 
         for K in k_values:
@@ -58,7 +58,7 @@ class TileKernelTests(CompilerSourceTestCase):
             ctypes.c_int,
         ]
         func = self.compile_and_load(
-            f"2_tile_kernel/{src_name}", func_name, argtypes
+            f"L3/2_tile_kernel/{src_name}", func_name, argtypes
         )
 
         for M, N, K in cases:

@@ -22,7 +22,7 @@ class PackingTests(CompilerSourceTestCase):
             ctypes.POINTER(ctypes.c_float),
         ]
         func = self.compile_and_load(
-            f"4_packing/{src_name}", func_name, argtypes
+            f"L3/4_packing/{src_name}", func_name, argtypes
         )
 
         for m, ld in [(3, 12), (5, 14), (10, 20)]:
@@ -48,7 +48,7 @@ class PackingTests(CompilerSourceTestCase):
             ctypes.POINTER(ctypes.c_float),
         ]
         func = self.compile_and_load(
-            f"4_packing/{src_name}", func_name, argtypes
+            f"L3/4_packing/{src_name}", func_name, argtypes
         )
 
         for k, ld in [(3, 20), (5, 22), (10, 30)]:
@@ -93,7 +93,7 @@ class PackingTests(CompilerSourceTestCase):
             ctypes.POINTER(ctypes.c_float),
         ]
         func = self.compile_and_load(
-            "4_packing/conv2d_im2col.c", "conv2d_im2col", argtypes
+            "L3/4_packing/conv2d_im2col.c", "conv2d_im2col", argtypes
         )
 
         cases = [

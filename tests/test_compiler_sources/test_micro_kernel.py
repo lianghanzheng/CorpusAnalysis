@@ -33,7 +33,7 @@ class MicroKernelTests(CompilerSourceTestCase):
             ]
 
         func = self.compile_and_load(
-            f"1_micro_kernel/{src_name}", func_name, argtypes
+            f"L3/1_micro_kernel/{src_name}", func_name, argtypes
         )
 
         for K in k_values:

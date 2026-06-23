@@ -23,7 +23,7 @@ class ScalingTests(CompilerSourceTestCase):
             ctypes.c_int,
         ]
         func = self.compile_and_load(
-            "5_scaling/sgemm_beta.c", "sgemm_beta", argtypes
+            "L3/5_scaling/sgemm_beta.c", "sgemm_beta", argtypes
         )
 
         for M, N, ldc in [(3, 5, 7), (5, 8, 10), (1, 1, 1)]:
