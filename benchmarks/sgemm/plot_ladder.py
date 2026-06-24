@@ -23,16 +23,19 @@ IMPL_ORDER = [
     "l1a_netlib_axpy",       "l1b_blocked_no_pack",  "l1c_blocked_goto",
     "l2_blis_8x12_driver",
     "l3a_blocked_8x8",       "l3b_blocked_6x16",
+    "reference_openblas",
 ]
 IMPL_SHORT = {
     "l0a_polybench_naive":   "L0a", "l0b_openblas_fallback": "L0b",
     "l1a_netlib_axpy":       "L1a", "l1b_blocked_no_pack":   "L1b",
     "l1c_blocked_goto":      "L1c", "l2_blis_8x12_driver":   "L2",
     "l3a_blocked_8x8":       "L3a", "l3b_blocked_6x16":      "L3b",
+    "reference_openblas":    "BLAS",
 }
-LEVELS = ["L0", "L0", "L1", "L1", "L1", "L2", "L3", "L3"]
-LEVEL_COLOR = {"L0": "#878787", "L1": "#558EC3", "L2": "#459F48", "L3": "#DC6402"}
-LEVEL_ORDER = ["L0", "L1", "L2", "L3"]
+LEVELS = ["L0", "L0", "L1", "L1", "L1", "L2", "L3", "L3", "ref"]
+LEVEL_COLOR = {"L0": "#878787", "L1": "#558EC3", "L2": "#459F48", "L3": "#DC6402",
+               "ref": "#333333"}
+LEVEL_ORDER = ["L0", "L1", "L2", "L3", "ref"]
 
 COMPILER_LABEL = {
     "Apple Clang":              "Apple Clang",
@@ -154,7 +157,7 @@ def main():
                         zorder=5)
 
     # Level background bands
-    lvl_bounds = [0, 2, 5, 6, 8]
+    lvl_bounds = [0, 2, 5, 6, 8, 9]
     for i, (x0, x1) in enumerate(zip(lvl_bounds[:-1], lvl_bounds[1:])):
         ax.axvspan(x0 - 0.5, x1 - 0.5,
                    facecolor=LEVEL_COLOR[LEVEL_ORDER[i]],

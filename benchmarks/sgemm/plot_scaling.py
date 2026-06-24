@@ -19,6 +19,7 @@ import pandas as pd
 # Per-implementation style
 # ---------------------------------------------------------------------------
 IMPL_ORDER = [
+    "reference_openblas",   # reference first so it draws behind
     "l0a_polybench_naive",   "l0b_openblas_fallback",
     "l1a_netlib_axpy",       "l1b_blocked_no_pack",  "l1c_blocked_goto",
     "l2_blis_8x12_driver",
@@ -26,6 +27,7 @@ IMPL_ORDER = [
 ]
 
 IMPL_LABEL = {
+    "reference_openblas":    "OpenBLAS (ref)",
     "l0a_polybench_naive":   "L0a  polybench naive",
     "l0b_openblas_fallback": "L0b  openblas fallback",
     "l1a_netlib_axpy":       "L1a  netlib axpy",
@@ -36,8 +38,8 @@ IMPL_LABEL = {
     "l3b_blocked_6x16":      "L3b  blocked 6x16",
 }
 
-# Clean academic palette — level key colours, lighter/darker within each level.
 IMPL_COLOR = {
+    "reference_openblas":    "#000000",
     "l0a_polybench_naive":   "#B0B0B0",
     "l0b_openblas_fallback": "#808080",
     "l1a_netlib_axpy":       "#9ECAE1",
@@ -49,6 +51,7 @@ IMPL_COLOR = {
 }
 
 IMPL_MARKER = {
+    "reference_openblas":    "",
     "l0a_polybench_naive":   "o",
     "l0b_openblas_fallback": "v",
     "l1a_netlib_axpy":       "s",
@@ -60,6 +63,7 @@ IMPL_MARKER = {
 }
 
 IMPL_LINEWIDTH = {
+    "reference_openblas":    1.2,
     "l0a_polybench_naive":   0.9,
     "l0b_openblas_fallback": 0.7,
     "l1a_netlib_axpy":       1.0,
@@ -71,6 +75,7 @@ IMPL_LINEWIDTH = {
 }
 
 IMPL_ZORDER = {
+    "reference_openblas":    0,
     "l0a_polybench_naive":   1,  "l0b_openblas_fallback": 1,
     "l1a_netlib_axpy":       2,  "l1b_blocked_no_pack":   2,  "l1c_blocked_goto": 2,
     "l2_blis_8x12_driver":   3,
@@ -78,6 +83,7 @@ IMPL_ZORDER = {
 }
 
 IMPL_LEGEND_ORDER = [
+    "reference_openblas",
     "l0a_polybench_naive", "l0b_openblas_fallback",
     "l1a_netlib_axpy", "l1b_blocked_no_pack", "l1c_blocked_goto",
     "l2_blis_8x12_driver",
@@ -143,6 +149,7 @@ def main():
             impl_df = comp_df[comp_df["impl"] == impl].sort_values("M")
             if impl_df.empty:
                 continue
+            #ls = "--" if impl == "reference_openblas" else "-"
             ax.plot(
                 impl_df["M"].values, impl_df["gflops"].values,
                 color=IMPL_COLOR[impl],
@@ -153,6 +160,7 @@ def main():
                 markerfacecolor="white",
                 markeredgewidth=1.2,
                 zorder=IMPL_ZORDER[impl],
+                alpha=0.7 if impl == "reference_openblas" else 1.0,
             )
 
         ax.set_xscale("log", base=2)
@@ -192,13 +200,13 @@ def main():
     fig.legend(
         handles, labels,
         loc="lower center",
-        ncol=4,
+        ncol=5,
         frameon=True,
         fancybox=False,
         edgecolor="black",
-        fontsize=7.5,
+        fontsize=7,
         bbox_to_anchor=(0.5, -0.02),
-        columnspacing=1.2,
+        columnspacing=0.8,
         handlelength=2.0,
     )
 

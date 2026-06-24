@@ -52,10 +52,11 @@ LEVELS = {
     "L3": {"dir": "L3", "binary": "bench_sgemm_openblas"},
 }
 
-# L3 bench_sgemm.c measures 7 implementations; for the ladder we only keep the
-# two final blocked kernels.
+# L3 bench_sgemm.c measures 7 implementations; for the ladder we keep the
+# two blocked kernels and the reference BLAS row.
 L3_KEEP = {"our_blocked_8x8": "l3a_blocked_8x8",
-           "our_blocked_6x16": "l3b_blocked_6x16"}
+           "our_blocked_6x16": "l3b_blocked_6x16",
+           "library_blas":     "reference_openblas"}
 
 
 # ---------------------------------------------------------------------------
