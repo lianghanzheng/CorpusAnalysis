@@ -1,0 +1,229 @@
+compiler,compiler_label,level,impl,M,N,K,iters,sec,gflops,status
+apple_clang,Apple Clang,L0,l0a_polybench_naive,64,64,64,16384,1.8e-05,29.09,ok
+apple_clang,Apple Clang,L0,l0b_openblas_fallback,64,64,64,4096,9.1e-05,5.74,ok
+apple_clang,Apple Clang,L0,l0a_polybench_naive,96,96,96,4096,5.6e-05,31.7,ok
+apple_clang,Apple Clang,L0,l0b_openblas_fallback,96,96,96,1024,0.000358,4.95,ok
+apple_clang,Apple Clang,L0,l0a_polybench_naive,128,128,128,2048,0.000108,38.86,ok
+apple_clang,Apple Clang,L0,l0b_openblas_fallback,128,128,128,256,0.001018,4.12,ok
+apple_clang,Apple Clang,L0,l0a_polybench_naive,192,192,192,512,0.000453,31.22,ok
+apple_clang,Apple Clang,L0,l0b_openblas_fallback,192,192,192,64,0.003775,3.75,ok
+apple_clang,Apple Clang,L0,l0a_polybench_naive,256,256,256,256,0.001049,31.99,ok
+apple_clang,Apple Clang,L0,l0b_openblas_fallback,256,256,256,32,0.010182,3.3,ok
+apple_clang,Apple Clang,L0,l0a_polybench_naive,384,384,384,64,0.003498,32.37,ok
+apple_clang,Apple Clang,L0,l0b_openblas_fallback,384,384,384,8,0.035467,3.19,ok
+apple_clang,Apple Clang,L0,l0a_polybench_naive,512,512,512,32,0.008173,32.84,ok
+apple_clang,Apple Clang,L0,l0b_openblas_fallback,512,512,512,4,0.092484,2.9,ok
+apple_clang,Apple Clang,L0,l0a_polybench_naive,768,768,768,8,0.02786,32.52,ok
+apple_clang,Apple Clang,L0,l0b_openblas_fallback,768,768,768,2,0.320214,2.83,ok
+apple_clang,Apple Clang,L0,l0a_polybench_naive,1024,1024,1024,4,0.065895,32.59,ok
+apple_clang,Apple Clang,L0,l0b_openblas_fallback,1024,1024,1024,2,0.871061,2.47,ok
+apple_clang,Apple Clang,L1,l1a_netlib_axpy,64,64,64,16384,1.8e-05,29.32,ok
+apple_clang,Apple Clang,L1,l1b_blocked_no_pack,64,64,64,8192,2.7e-05,19.52,ok
+apple_clang,Apple Clang,L1,l1c_blocked_goto,64,64,64,16384,1.4e-05,36.55,ok
+apple_clang,Apple Clang,L1,l1a_netlib_axpy,96,96,96,4096,5.8e-05,30.42,ok
+apple_clang,Apple Clang,L1,l1b_blocked_no_pack,96,96,96,4096,9e-05,19.61,ok
+apple_clang,Apple Clang,L1,l1c_blocked_goto,96,96,96,4096,5.1e-05,34.96,ok
+apple_clang,Apple Clang,L1,l1a_netlib_axpy,128,128,128,2048,0.00011,38.26,ok
+apple_clang,Apple Clang,L1,l1b_blocked_no_pack,128,128,128,1024,0.000219,19.2,ok
+apple_clang,Apple Clang,L1,l1c_blocked_goto,128,128,128,2048,0.000113,37.06,ok
+apple_clang,Apple Clang,L1,l1a_netlib_axpy,192,192,192,512,0.000457,30.96,ok
+apple_clang,Apple Clang,L1,l1b_blocked_no_pack,192,192,192,512,0.000725,19.51,ok
+apple_clang,Apple Clang,L1,l1c_blocked_goto,192,192,192,1024,0.00038,37.26,ok
+apple_clang,Apple Clang,L1,l1a_netlib_axpy,256,256,256,256,0.001057,31.74,ok
+apple_clang,Apple Clang,L1,l1b_blocked_no_pack,256,256,256,128,0.001719,19.52,ok
+apple_clang,Apple Clang,L1,l1c_blocked_goto,256,256,256,256,0.000891,37.64,ok
+apple_clang,Apple Clang,L1,l1a_netlib_axpy,384,384,384,64,0.003512,32.25,ok
+apple_clang,Apple Clang,L1,l1b_blocked_no_pack,384,384,384,64,0.005836,19.4,ok
+apple_clang,Apple Clang,L1,l1c_blocked_goto,384,384,384,128,0.00301,37.63,ok
+apple_clang,Apple Clang,L1,l1a_netlib_axpy,512,512,512,32,0.008279,32.43,ok
+apple_clang,Apple Clang,L1,l1b_blocked_no_pack,512,512,512,16,0.014779,18.16,ok
+apple_clang,Apple Clang,L1,l1c_blocked_goto,512,512,512,32,0.009706,27.66,ok
+apple_clang,Apple Clang,L1,l1a_netlib_axpy,768,768,768,8,0.028048,32.3,ok
+apple_clang,Apple Clang,L1,l1b_blocked_no_pack,768,768,768,8,0.047164,19.21,ok
+apple_clang,Apple Clang,L1,l1c_blocked_goto,768,768,768,16,0.024203,37.43,ok
+apple_clang,Apple Clang,L1,l1a_netlib_axpy,1024,1024,1024,4,0.066313,32.38,ok
+apple_clang,Apple Clang,L1,l1b_blocked_no_pack,1024,1024,1024,2,0.120368,17.84,ok
+apple_clang,Apple Clang,L1,l1c_blocked_goto,1024,1024,1024,2,0.108081,19.87,ok
+apple_clang,Apple Clang,L2,l2_blis_8x12_driver,64,64,64,16384,1.2e-05,42.15,ok
+apple_clang,Apple Clang,L2,l2_blis_8x12_driver,96,96,96,8192,3.4e-05,52.11,ok
+apple_clang,Apple Clang,L2,l2_blis_8x12_driver,128,128,128,4096,8.1e-05,51.73,ok
+apple_clang,Apple Clang,L2,l2_blis_8x12_driver,192,192,192,1024,0.000251,56.42,ok
+apple_clang,Apple Clang,L2,l2_blis_8x12_driver,256,256,256,512,0.000592,56.63,ok
+apple_clang,Apple Clang,L2,l2_blis_8x12_driver,384,384,384,128,0.002008,56.39,ok
+apple_clang,Apple Clang,L2,l2_blis_8x12_driver,512,512,512,64,0.004617,58.14,ok
+apple_clang,Apple Clang,L2,l2_blis_8x12_driver,768,768,768,16,0.015801,57.34,ok
+apple_clang,Apple Clang,L2,l2_blis_8x12_driver,1024,1024,1024,8,0.038512,55.76,ok
+apple_clang,Apple Clang,L3,reference_openblas,64,64,64,16384,1.6e-05,33.18,ok
+apple_clang,Apple Clang,L3,l3a_blocked_8x8,64,64,64,65536,5e-06,114.41,ok
+apple_clang,Apple Clang,L3,reference_openblas,96,96,96,16384,1.7e-05,102.85,ok
+apple_clang,Apple Clang,L3,l3a_blocked_8x8,96,96,96,16384,1.5e-05,115.21,ok
+apple_clang,Apple Clang,L3,l3b_blocked_6x16,96,96,96,16384,1.5e-05,121.72,ok
+apple_clang,Apple Clang,L3,reference_openblas,128,128,128,4096,5.6e-05,74.63,ok
+apple_clang,Apple Clang,L3,l3a_blocked_8x8,128,128,128,8192,3.7e-05,113.9,ok
+apple_clang,Apple Clang,L3,reference_openblas,192,192,192,2048,0.000134,105.65,ok
+apple_clang,Apple Clang,L3,l3a_blocked_8x8,192,192,192,2048,0.000128,110.18,ok
+apple_clang,Apple Clang,L3,l3b_blocked_6x16,192,192,192,2048,0.000115,123.51,ok
+apple_clang,Apple Clang,L3,reference_openblas,256,256,256,1024,0.000378,88.68,ok
+apple_clang,Apple Clang,L3,l3a_blocked_8x8,256,256,256,1024,0.000338,99.34,ok
+apple_clang,Apple Clang,L3,reference_openblas,384,384,384,256,0.001032,109.69,ok
+apple_clang,Apple Clang,L3,l3a_blocked_8x8,384,384,384,256,0.001114,101.63,ok
+apple_clang,Apple Clang,L3,l3b_blocked_6x16,384,384,384,256,0.000913,123.99,ok
+apple_clang,Apple Clang,L3,reference_openblas,512,512,512,128,0.002966,90.51,ok
+apple_clang,Apple Clang,L3,l3a_blocked_8x8,512,512,512,128,0.002663,100.8,ok
+apple_clang,Apple Clang,L3,reference_openblas,768,768,768,32,0.008144,111.24,ok
+apple_clang,Apple Clang,L3,l3a_blocked_8x8,768,768,768,32,0.00899,100.77,ok
+apple_clang,Apple Clang,L3,l3b_blocked_6x16,768,768,768,32,0.007289,124.3,ok
+apple_clang,Apple Clang,L3,reference_openblas,1024,1024,1024,16,0.019389,110.76,ok
+apple_clang,Apple Clang,L3,l3a_blocked_8x8,1024,1024,1024,16,0.022147,96.97,ok
+llvm22,LLVM 22,L0,l0a_polybench_naive,64,64,64,16384,2.1e-05,24.53,ok
+llvm22,LLVM 22,L0,l0b_openblas_fallback,64,64,64,2048,9.9e-05,5.28,ok
+llvm22,LLVM 22,L0,l0a_polybench_naive,96,96,96,4096,5.8e-05,30.28,ok
+llvm22,LLVM 22,L0,l0b_openblas_fallback,96,96,96,512,0.000401,4.41,ok
+llvm22,LLVM 22,L0,l0a_polybench_naive,128,128,128,2048,0.000109,38.4,ok
+llvm22,LLVM 22,L0,l0b_openblas_fallback,128,128,128,256,0.001093,3.84,ok
+llvm22,LLVM 22,L0,l0a_polybench_naive,192,192,192,512,0.000458,30.88,ok
+llvm22,LLVM 22,L0,l0b_openblas_fallback,192,192,192,64,0.003841,3.69,ok
+llvm22,LLVM 22,L0,l0a_polybench_naive,256,256,256,256,0.001064,31.55,ok
+llvm22,LLVM 22,L0,l0b_openblas_fallback,256,256,256,32,0.010804,3.11,ok
+llvm22,LLVM 22,L0,l0a_polybench_naive,384,384,384,64,0.003507,32.29,ok
+llvm22,LLVM 22,L0,l0b_openblas_fallback,384,384,384,8,0.038221,2.96,ok
+llvm22,LLVM 22,L0,l0a_polybench_naive,512,512,512,32,0.0083,32.34,ok
+llvm22,LLVM 22,L0,l0b_openblas_fallback,512,512,512,4,0.0992,2.71,ok
+llvm22,LLVM 22,L0,l0a_polybench_naive,768,768,768,8,0.028166,32.17,ok
+llvm22,LLVM 22,L0,l0b_openblas_fallback,768,768,768,2,0.345578,2.62,ok
+llvm22,LLVM 22,L0,l0a_polybench_naive,1024,1024,1024,4,0.066744,32.18,ok
+llvm22,LLVM 22,L0,l0b_openblas_fallback,1024,1024,1024,2,0.912157,2.35,ok
+llvm22,LLVM 22,L1,l1a_netlib_axpy,64,64,64,16384,1.8e-05,29.29,ok
+llvm22,LLVM 22,L1,l1b_blocked_no_pack,64,64,64,8192,2.7e-05,19.21,ok
+llvm22,LLVM 22,L1,l1c_blocked_goto,64,64,64,16384,1.4e-05,36.54,ok
+llvm22,LLVM 22,L1,l1a_netlib_axpy,96,96,96,4096,5.8e-05,30.36,ok
+llvm22,LLVM 22,L1,l1b_blocked_no_pack,96,96,96,4096,9.3e-05,19.07,ok
+llvm22,LLVM 22,L1,l1c_blocked_goto,96,96,96,4096,5.1e-05,34.67,ok
+llvm22,LLVM 22,L1,l1a_netlib_axpy,128,128,128,2048,0.00011,38.25,ok
+llvm22,LLVM 22,L1,l1b_blocked_no_pack,128,128,128,1024,0.000218,19.27,ok
+llvm22,LLVM 22,L1,l1c_blocked_goto,128,128,128,2048,0.000113,37.23,ok
+llvm22,LLVM 22,L1,l1a_netlib_axpy,192,192,192,512,0.000459,30.85,ok
+llvm22,LLVM 22,L1,l1b_blocked_no_pack,192,192,192,512,0.000734,19.3,ok
+llvm22,LLVM 22,L1,l1c_blocked_goto,192,192,192,1024,0.000381,37.15,ok
+llvm22,LLVM 22,L1,l1a_netlib_axpy,256,256,256,256,0.001061,31.61,ok
+llvm22,LLVM 22,L1,l1b_blocked_no_pack,256,256,256,128,0.001739,19.29,ok
+llvm22,LLVM 22,L1,l1c_blocked_goto,256,256,256,256,0.000892,37.61,ok
+llvm22,LLVM 22,L1,l1a_netlib_axpy,384,384,384,64,0.003503,32.33,ok
+llvm22,LLVM 22,L1,l1b_blocked_no_pack,384,384,384,64,0.005891,19.22,ok
+llvm22,LLVM 22,L1,l1c_blocked_goto,384,384,384,128,0.003006,37.68,ok
+llvm22,LLVM 22,L1,l1a_netlib_axpy,512,512,512,32,0.008308,32.31,ok
+llvm22,LLVM 22,L1,l1b_blocked_no_pack,512,512,512,16,0.015079,17.8,ok
+llvm22,LLVM 22,L1,l1c_blocked_goto,512,512,512,32,0.009761,27.5,ok
+llvm22,LLVM 22,L1,l1a_netlib_axpy,768,768,768,8,0.036695,24.69,ok
+llvm22,LLVM 22,L1,l1b_blocked_no_pack,768,768,768,8,0.048774,18.57,ok
+llvm22,LLVM 22,L1,l1c_blocked_goto,768,768,768,16,0.025429,35.63,ok
+llvm22,LLVM 22,L1,l1a_netlib_axpy,1024,1024,1024,4,0.067023,32.04,ok
+llvm22,LLVM 22,L1,l1b_blocked_no_pack,1024,1024,1024,2,0.124295,17.28,ok
+llvm22,LLVM 22,L1,l1c_blocked_goto,1024,1024,1024,2,0.110605,19.42,ok
+llvm22,LLVM 22,L2,l2_blis_8x12_driver,64,64,64,16384,1.3e-05,41.69,ok
+llvm22,LLVM 22,L2,l2_blis_8x12_driver,96,96,96,8192,3.4e-05,51.39,ok
+llvm22,LLVM 22,L2,l2_blis_8x12_driver,128,128,128,4096,8.3e-05,50.72,ok
+llvm22,LLVM 22,L2,l2_blis_8x12_driver,192,192,192,1024,0.000254,55.65,ok
+llvm22,LLVM 22,L2,l2_blis_8x12_driver,256,256,256,512,0.000597,56.18,ok
+llvm22,LLVM 22,L2,l2_blis_8x12_driver,384,384,384,128,0.002045,55.39,ok
+llvm22,LLVM 22,L2,l2_blis_8x12_driver,512,512,512,64,0.004684,57.31,ok
+llvm22,LLVM 22,L2,l2_blis_8x12_driver,768,768,768,16,0.016013,56.58,ok
+llvm22,LLVM 22,L2,l2_blis_8x12_driver,1024,1024,1024,8,0.038889,55.22,ok
+llvm22,LLVM 22,L3,reference_openblas,64,64,64,16384,1.7e-05,30.6,ok
+llvm22,LLVM 22,L3,l3a_blocked_8x8,64,64,64,8192,3.5e-05,15.04,ok
+llvm22,LLVM 22,L3,reference_openblas,96,96,96,16384,1.7e-05,102.01,ok
+llvm22,LLVM 22,L3,l3a_blocked_8x8,96,96,96,2048,0.000118,14.99,ok
+llvm22,LLVM 22,L3,l3b_blocked_6x16,96,96,96,2048,0.000143,12.4,ok
+llvm22,LLVM 22,L3,reference_openblas,128,128,128,4096,5.7e-05,73.67,ok
+llvm22,LLVM 22,L3,l3a_blocked_8x8,128,128,128,1024,0.00028,14.98,ok
+llvm22,LLVM 22,L3,reference_openblas,192,192,192,2048,0.000136,104.46,ok
+llvm22,LLVM 22,L3,l3a_blocked_8x8,192,192,192,256,0.000981,14.43,ok
+llvm22,LLVM 22,L3,l3b_blocked_6x16,192,192,192,256,0.001231,11.5,ok
+llvm22,LLVM 22,L3,reference_openblas,256,256,256,1024,0.00038,88.21,ok
+llvm22,LLVM 22,L3,l3a_blocked_8x8,256,256,256,128,0.002255,14.88,ok
+llvm22,LLVM 22,L3,reference_openblas,384,384,384,256,0.001043,108.58,ok
+llvm22,LLVM 22,L3,l3a_blocked_8x8,384,384,384,32,0.008511,13.31,ok
+llvm22,LLVM 22,L3,l3b_blocked_6x16,384,384,384,32,0.010102,11.21,ok
+llvm22,LLVM 22,L3,reference_openblas,512,512,512,128,0.002983,89.98,ok
+llvm22,LLVM 22,L3,l3a_blocked_8x8,512,512,512,16,0.017583,15.27,ok
+llvm22,LLVM 22,L3,reference_openblas,768,768,768,32,0.008072,112.23,ok
+llvm22,LLVM 22,L3,l3a_blocked_8x8,768,768,768,4,0.067802,13.36,ok
+llvm22,LLVM 22,L3,l3b_blocked_6x16,768,768,768,4,0.082701,10.95,ok
+llvm22,LLVM 22,L3,reference_openblas,1024,1024,1024,16,0.019229,111.68,ok
+llvm22,LLVM 22,L3,l3a_blocked_8x8,1024,1024,1024,2,0.142705,15.05,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L0,l0a_polybench_naive,64,64,64,4096,6e-05,8.73,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L0,l0b_openblas_fallback,64,64,64,4096,8e-05,6.55,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L0,l0a_polybench_naive,96,96,96,1024,0.0002,8.83,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L0,l0b_openblas_fallback,96,96,96,2048,0.000154,11.49,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L0,l0a_polybench_naive,128,128,128,512,0.000476,8.81,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L0,l0b_openblas_fallback,128,128,128,512,0.000611,6.86,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L0,l0a_polybench_naive,192,192,192,128,0.001647,8.59,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L0,l0b_openblas_fallback,192,192,192,128,0.002104,6.73,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L0,l0a_polybench_naive,256,256,256,64,0.003843,8.73,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L0,l0b_openblas_fallback,256,256,256,32,0.010933,3.07,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L0,l0a_polybench_naive,384,384,384,16,0.013317,8.5,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L0,l0b_openblas_fallback,384,384,384,8,0.027308,4.15,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L0,l0a_polybench_naive,512,512,512,8,0.033542,8.0,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L0,l0b_openblas_fallback,512,512,512,4,0.090172,2.98,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L0,l0a_polybench_naive,768,768,768,2,0.111003,8.16,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L0,l0b_openblas_fallback,768,768,768,2,0.283675,3.19,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L0,l0a_polybench_naive,1024,1024,1024,2,0.252671,8.5,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L0,l0b_openblas_fallback,1024,1024,1024,2,0.859637,2.5,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1a_netlib_axpy,64,64,64,8192,4.2e-05,12.47,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1b_blocked_no_pack,64,64,64,8192,3.9e-05,13.31,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1c_blocked_goto,64,64,64,8192,3.2e-05,16.58,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1a_netlib_axpy,96,96,96,2048,0.000139,12.71,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1b_blocked_no_pack,96,96,96,2048,0.000134,13.23,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1c_blocked_goto,96,96,96,2048,0.00011,16.09,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1a_netlib_axpy,128,128,128,1024,0.000331,12.67,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1b_blocked_no_pack,128,128,128,1024,0.000318,13.18,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1c_blocked_goto,128,128,128,1024,0.000253,16.58,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1a_netlib_axpy,192,192,192,256,0.001123,12.61,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1b_blocked_no_pack,192,192,192,256,0.001102,12.84,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1c_blocked_goto,192,192,192,256,0.000867,16.33,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1a_netlib_axpy,256,256,256,128,0.00265,12.66,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1b_blocked_no_pack,256,256,256,128,0.002579,13.01,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1c_blocked_goto,256,256,256,128,0.002011,16.69,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1a_netlib_axpy,384,384,384,32,0.008914,12.7,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1b_blocked_no_pack,384,384,384,32,0.008778,12.9,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1c_blocked_goto,384,384,384,32,0.006854,16.52,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1a_netlib_axpy,512,512,512,16,0.021129,12.7,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1b_blocked_no_pack,512,512,512,16,0.021351,12.57,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1c_blocked_goto,512,512,512,16,0.016694,16.08,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1a_netlib_axpy,768,768,768,4,0.072966,12.42,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1b_blocked_no_pack,768,768,768,4,0.071242,12.72,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1c_blocked_goto,768,768,768,4,0.054097,16.75,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1a_netlib_axpy,1024,1024,1024,2,0.172679,12.44,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1b_blocked_no_pack,1024,1024,1024,2,0.203296,10.56,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L1,l1c_blocked_goto,1024,1024,1024,2,0.176041,12.2,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L2,l2_blis_8x12_driver,64,64,64,16384,1.3e-05,39.0,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L2,l2_blis_8x12_driver,96,96,96,8192,3.6e-05,49.38,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L2,l2_blis_8x12_driver,128,128,128,4096,8.6e-05,48.95,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L2,l2_blis_8x12_driver,192,192,192,1024,0.00026,54.4,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L2,l2_blis_8x12_driver,256,256,256,512,0.000609,55.06,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L2,l2_blis_8x12_driver,384,384,384,128,0.002069,54.73,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L2,l2_blis_8x12_driver,512,512,512,64,0.004724,56.83,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L2,l2_blis_8x12_driver,768,768,768,16,0.016122,56.19,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L2,l2_blis_8x12_driver,1024,1024,1024,8,0.03879,55.36,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L3,reference_openblas,64,64,64,16384,1.3e-05,41.01,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L3,l3a_blocked_8x8,64,64,64,65536,5e-06,115.23,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L3,reference_openblas,96,96,96,16384,1.7e-05,103.46,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L3,l3a_blocked_8x8,96,96,96,16384,1.5e-05,114.58,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L3,l3b_blocked_6x16,96,96,96,16384,1.5e-05,118.37,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L3,reference_openblas,128,128,128,4096,6e-05,69.89,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L3,l3a_blocked_8x8,128,128,128,8192,3.8e-05,110.72,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L3,reference_openblas,192,192,192,2048,0.00014,101.33,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L3,l3a_blocked_8x8,192,192,192,2048,0.000129,109.42,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L3,l3b_blocked_6x16,192,192,192,2048,0.000114,123.96,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L3,reference_openblas,256,256,256,1024,0.000377,88.99,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L3,l3a_blocked_8x8,256,256,256,1024,0.000335,100.13,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L3,reference_openblas,384,384,384,256,0.001028,110.13,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L3,l3a_blocked_8x8,384,384,384,256,0.001104,102.6,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L3,l3b_blocked_6x16,384,384,384,256,0.000907,124.85,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L3,reference_openblas,512,512,512,128,0.002952,90.92,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L3,l3a_blocked_8x8,512,512,512,128,0.002644,101.54,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L3,reference_openblas,768,768,768,32,0.008071,112.25,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L3,l3a_blocked_8x8,768,768,768,32,0.008919,101.58,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L3,l3b_blocked_6x16,768,768,768,32,0.007282,124.4,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L3,reference_openblas,1024,1024,1024,16,0.019219,111.74,ok
+llvm22_novec,LLVM 22 (-fno-vectorize),L3,l3a_blocked_8x8,1024,1024,1024,16,0.022058,97.36,ok

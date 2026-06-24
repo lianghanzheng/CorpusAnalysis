@@ -28,6 +28,10 @@ ARCH = "armv8-a+simd"
 
 OUT.mkdir(parents=True, exist_ok=True)
 
+# Remove stale .dis.s files so that source renames/deletions are reflected
+for stale in OUT.glob("*.dis.s"):
+    stale.unlink()
+
 VARIANTS = [
     ("O2", ["-O2"]),
     ("O3", ["-O3"]),
@@ -43,21 +47,24 @@ VARIANTS = [
     ("O0", ["-O0"]),
 ]
 
-# Collect source files (recursively); use parent dirs as prefix to disambiguate
-KERNELS = sorted(SRC_DIR.rglob("*.c"))
+# Collect source files (recursively); support both .c and .cpp
+KERNELS = sorted(SRC_DIR.rglob("*.c")) + sorted(SRC_DIR.rglob("*.cpp"))
 
 failed = []
 tmp_o = "/tmp/c.o"
 for src in KERNELS:
     rel = src.relative_to(SRC_DIR)
-    K = str(rel).replace("/", "_").removesuffix(".c")
+    K = str(rel).replace("/", "_").removesuffix(".c").removesuffix(".cpp")
+
+    # Use clang++ for C++ sources to ensure proper name mangling and STL handling.
+    compiler = "clang++" if src.suffix == ".cpp" else "clang"
 
     for suffix, extra_flags in VARIANTS:
         out_s = OUT / f"{K}_{suffix}.dis.s"
 
         # Compile
         compile_cmd = [
-            "clang",
+            compiler,
             "-target", TGT,
             "-march=" + ARCH,
             *extra_flags,
@@ -85,6 +92,12 @@ for src in KERNELS:
 
 # Cleanup temp object
 Path(tmp_o).unlink(missing_ok=True)
+
+print(
+    f"\nDone: {len(KERNELS)} sources, "
+    f"{len(KERNELS) * len(VARIANTS) - len(failed)} .dis.s files, "
+    f"{len(failed)} failures."
+)
 
 if failed:
     sys.exit(1)
