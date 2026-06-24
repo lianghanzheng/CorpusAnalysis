@@ -135,18 +135,19 @@ corpus/compiler/sources/
 
 ### 5.1 L0：零干预
 
-**定义**：自然出现的、未经过 GEMM 特定优化的朴素实现。
+**定义**：自然出现的、未经过 GEMM 特定优化的朴素实现。允许将生产库中实际为朴素实现、仅保留库函数签名的 fallback 单独标记为 **L0-fallback**，以便与零干预教材实现并列对照。
 
 **规则**：
 
 - 标准三重循环或教材式实现；
 - 不使用 `restrict`、tiling、packing、向量化提示；
-- 可以来自 PolyBench、教科书代码、简单基准测试。
+- 可以来自 PolyBench、教科书代码、简单基准测试，或生产库中未加优化的 fallback；
+- `L0-fallback` 必须在头注释中明确标注，且不得包含缓存分块、手写 unroll 等 L1 特征。
 
 **代表性文件**：
 
-- `polybench_sgemm_naive.c`（改编自 PolyBenchC-4.2.1 `linear-algebra/blas/gemm/gemm.c`）；
-- `blis_sgemm_micro_2x2_ref.c`（BLIS `ref_kernels/3/bli_gemm_ref.c` 前半段，运行时 MR/NR）。
+- `polybench_sgemm_full_naive.c`（改编自 PolyBenchC-4.2.1 `linear-algebra/blas/gemm/gemm.c`）；
+- `openblas_sgemm_full_naive_fallback.c`（OpenBLAS `kernel/generic/gemm_small_matrix_kernel_nn.c`，原误标为 L1，实为朴素列优先实现）。
 
 ### 5.2 L1：轻度干预
 
@@ -160,9 +161,9 @@ corpus/compiler/sources/
 
 **代表性文件**：
 
-- `eigen_gemm_scalar.cpp`（Eigen 强制 scalar fallback，`-DEIGEN_DONT_VECTORIZE`）；
-- `openblas_gemmkernel_2x2.c`（OpenBLAS `kernel/generic/gemmkernel_2x2.c`）；
-- `openblas_gemm_small_matrix_kernel_nn.c`（OpenBLAS 小矩阵朴素实现）。
+- `netlib_sgemm_full_reference_axpy.c`（Netlib Reference BLAS 算法，axpy 风格 rank-1 update + 零值跳跃，转换为行优先 C）；
+- `handcrafted_sgemm_full_blocked_no_pack.c`（仅做 cache tiling，不拷贝 A/B panel，介于 naive 与 Goto 之间）；
+- `handcrafted_sgemm_full_blocked_goto.c`（遵循 Goto/BLIS 分块 + packing 的纯 C 实现，无 intrinsics）。
 
 ### 5.3 L2：中度干预
 
@@ -483,20 +484,13 @@ VARIANTS = {
 corpus/compiler/sources/
 ├── L0/
 │   └── 3_full_kernel/
-│       └── polybench_sgemm_full_naive.c         (L0)
+│       ├── polybench_sgemm_full_naive.c            (L0)
+│       └── openblas_sgemm_full_naive_fallback.c    (L0-fallback)
 ├── L1/
-│   ├── 1_micro_kernel/
-│   │   ├── openblas_sgemm_micro_2x2.c           (L1)
-│   │   └── eigen_sgemm_micro_scalar.cpp         (L1)
 │   ├── 3_full_kernel/
-│   │   └── openblas_sgemm_small_matrix_kernel_nn.c (L1)
-│   ├── 4_packing/
-│   │   ├── openblas_sgemm_ncopy_4.c             (L1)
-│   │   ├── openblas_sgemm_ncopy_8.c             (L1)
-│   │   ├── openblas_sgemm_tcopy_8.c             (L1)
-│   │   └── openblas_sgemm_tcopy_16.c            (L1)
-│   └── 5_scaling/
-│       └── openblas_sgemm_beta.c                (L1)
+│   │   ├── netlib_sgemm_full_reference_axpy.c        (L1, Netlib 参考 axpy 风格)
+│   │   ├── handcrafted_sgemm_full_blocked_no_pack.c  (L1, 仅分块，无 packing)
+│   │   └── handcrafted_sgemm_full_blocked_goto.c     (L1, Goto 分块 + packing)
 ├── L2/
 │   ├── 1_micro_kernel/
 │   │   ├── blis_sgemm_micro_2x2_ref.c           (L0/L1, BLIS gemm_gen)

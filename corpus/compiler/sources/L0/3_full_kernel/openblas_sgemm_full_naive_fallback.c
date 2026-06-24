@@ -26,16 +26,16 @@ USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *****************************************************************************/
 // 层级: 3_full_kernel
 // 来源: OpenBLAS kernel/generic/gemm_small_matrix_kernel_nn.c
-// 干预等级: L1
-// 信息注入位置: 源码内（手写分块与 cleanup）
-// 角色: 小矩阵完整 GEMM，朴素列优先实现
+// 干预等级: L0-fallback
+// 信息注入位置: 无（零干预，保留生产库函数签名与列优先布局）
+// 角色: 完整 SGEMM，朴素三重循环，作为生产库 fallback 的 L0 对照
 // 专家对应: OpenBLAS sgemm_small_matrix_kernel_nn
 // 布局: A、B、C 均为列优先
-// 说明: 纯 C，无 intrinsics
+// 说明: 纯 C，无 intrinsics； loop structure 为 dot-product 归约
 
-#include "../openblas_minimal.h"
+#include "../../openblas_minimal.h"
 
-#define CNAME sgemm_small_matrix_kernel_nn
+#define CNAME sgemm_full_naive_openblas_fallback
 
 #ifdef B0
 int CNAME(BLASLONG M, BLASLONG N, BLASLONG K, IFLOAT * A, BLASLONG lda, FLOAT alpha, IFLOAT * B, BLASLONG ldb, FLOAT * C, BLASLONG ldc)

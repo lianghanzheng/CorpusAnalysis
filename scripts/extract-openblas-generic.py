@@ -44,11 +44,11 @@ def extract(src: Path, dst: Path, cname: str, layer: str, role: str, layout: str
     body = re.sub(r"^#include\s+\"common\.h\"\s*\n", "", body, flags=re.MULTILINE)
     body = re.sub(r"^#include\s+\"conversion_macros\.h\"\s*\n", "", body, flags=re.MULTILINE)
 
-    # Determine relative stub include path. The stub lives at L1/openblas_minimal.h,
-    # L2/blis_minimal.h, etc., i.e. directly under the intervention-level directory.
-    # Files are always one or more levels below that.
+    # Determine relative stub include path. The stub now lives at
+    # corpus/compiler/sources/openblas_minimal.h, so the include is
+    # ".." repeated for every directory level below sources.
     parts = dst.parent.relative_to(Path("corpus/compiler/sources")).parts
-    up_count = max(0, len(parts) - 1)
+    up_count = len(parts)
     stub_include = "/".join([".."] * up_count) + "/openblas_minimal.h"
     if stub_include.startswith("/"):
         stub_include = stub_include[1:]
