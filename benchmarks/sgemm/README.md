@@ -1,110 +1,70 @@
-# 单核 SGEMM 性能基准测试
+# SGEMM 干预等级性能天梯
 
-本目录用于将 `../../corpus/compiler/sources/3_full_kernel/` 中的手写 C GEMM
-实现与三个专家级 BLAS 库进行单核性能对比：
+单核 SGEMM 在 4 个编译器干预等级（L0–L3）下的性能实验。共 8 个实现，
+3 种编译配置，9 组问题规模。输出天梯图和缩放折线图。
 
-- OpenBLAS
-- BLIS
-- ARM Compute Library（ACL）
-
-## 前置依赖
-
-需要在本地构建并安装上述三个库。在 macOS Apple Silicon 上还需安装 Xcode
-Command Line Tools 以获取系统头文件。
-
-- OpenBLAS：`https://github.com/OpenMathLib/OpenBLAS`
-- BLIS：使用 `./configure --enable-cblas --enable-threading=single <arch>` 配置
-- ACL：使用 `-DACL_MULTI_ISA=OFF -DACL_ARCH_ISA=armv8-a
-  -DARM_COMPUTE_ENABLE_OPENMP=OFF` 配置
-
-## 配置
-
-复制示例配置文件并按目标平台修改路径与目标 CPU：
+## 快速开始
 
 ```bash
+# 1. 配置
 cp config.mk.example config.mk
-# 编辑 config.mk
+# 编辑 config.mk，确认 MCPU 和 OPENBLAS_ROOT 正确
+
+# 2. 运行全部基准（3 编译器 × 4 层级，约 10 分钟）
+python3 run_ladder.py -o ladder.csv
+
+# 3. 绘图
+python3 plot_ladder.py ladder.csv -o sgemm_ladder.png
+python3 plot_scaling.py ladder.csv -o sgemm_scaling.png
 ```
 
-主要变量：
+如果仓库中已有 `ladder.csv`，可跳过第 2 步直接绘图。
 
-- `CC` / `CXX`：编译器（Apple Clang、上游 Clang、GCC 等）
-- `MCPU`：`-mcpu=` 取值，例如 `apple-m4`、`neoverse-v1`、`neoverse-n2`
-- `OPENBLAS_ROOT`、`BLIS_ROOT`、`ACL_ROOT`：三个库的源码/安装根目录
-- `BLIS_ARCH`：BLIS 目标架构子目录，例如 `arm64` 或 `armsve`
-- `ACL_BUILD` / `ACL_ISA`：ACL 构建目录与库文件名中的 ISA 后缀
-- `EXTRA_CFLAGS` / `EXTRA_CXXFLAGS`：额外编译选项，可在命令行临时覆盖，例如
-  `make EXTRA_CFLAGS="-fno-vectorize"`
+## 目录结构
 
-## 构建与运行
+```
+benchmarks/sgemm/
+├── config.mk / config.mk.example  # 共享编译配置
+├── run_ladder.py                  # 一键编译+运行 → ladder.csv
+├── plot_ladder.py                 # 天梯图 dumbbell → sgemm_ladder.png
+├── plot_scaling.py                # 缩放折线图 1×3 → sgemm_scaling.png
+├── L0/  L1/  L2/  L3/            # 各层级 bench_sgemm.c + Makefile
+└── ladder.csv                     # 预生成数据（如有）
+```
+
+## 8 个实现
+
+| 标识 | 说明 | 源码 |
+|------|------|------|
+| L0a | polybench naive | `corpus/compiler/sources/L0/3_full_kernel/` |
+| L0b | openblas fallback | 同上 |
+| L1a | netlib axpy | `corpus/compiler/sources/L1/3_full_kernel/` |
+| L1b | blocked no-pack | 同上 |
+| L1c | blocked goto | 同上 |
+| L2 | blis 8×12 driver | `corpus/compiler/sources/L2/3_full_kernel/` |
+| L3a | blocked 8×8 | `corpus/compiler/sources/L3/3_full_kernel/` |
+| L3b | blocked 6×16 | 同上 |
+
+## 依赖
+
+- **OpenBLAS** — 用于数值验证
+- **Python 3** + `matplotlib pandas numpy`
+- **编译器**：系统 `clang`（必须），`/opt/llvm22/bin/clang`（可选，未安装时自动跳过）
+
+## 输出
+
+`ladder.csv` 格式：`compiler,compiler_label,level,impl,M,N,K,iters,sec,gflops,status`
+
+测试规模 M=N=K：64, 96, 128, 192, 256, 384, 512, 768, 1024。
+每个实现先以 OpenBLAS 验证正确性（max error < 1e-3），验证失败不输出。
+
+天梯图取所有 8 个实现均有数据的最大尺寸（通常为 768），展示 3 种编译配置的横比。
+缩放图 1×3 分面，按编译器分列，横轴 M=N=K，纵轴 GFLOPS。
+
+## 单独运行
 
 ```bash
-# 构建三个基准测试可执行文件
-make all
-
-# 分别运行
-make run-openblas
-make run-blis
-make run-acl
+make -C L2 all && OPENBLAS_NUM_THREADS=1 ./L2/bench_sgemm_l2
 ```
 
-运行结果会以 CSV 格式直接输出到 stdout，可直接重定向到文件：
-
-```bash
-make run-openblas > results_openblas.txt
-make run-blis     > results_blis.txt
-make run-acl      > results_acl.txt
-```
-
-CSV 列名为：`implementation,M,N,K,iters,sec,gflops,status`。验证失败的行会输出到 stderr，不会进入 CSV。
-
-## 结果汇总
-
-```bash
-python3 summarize.py
-```
-
-该脚本会打印对比表格，并保存 `sgemm_perf_comparison.png`。
-
-## 编译器对比实验
-
-对比不同编译器（Apple Clang、LLVM 22、以及带 `-fno-vectorize` 的 LLVM 22）
-编译出的 SGEMM 核性能。脚本对每个编译器配置只执行一次
-`make clean && make all`，然后依次运行三个二进制，因此总共编译三轮：
-
-```bash
-# 运行完整实验，生成 compiler_comparison.csv
-python3 run_compiler_comparison.py -o compiler_comparison.csv
-
-# 绘制对比图，生成 compiler_comparison.png
-python3 plot_compiler_comparison.py compiler_comparison.csv -o compiler_comparison.png
-```
-
-在 macOS 上，脚本会自动为非 Apple 编译器设置 `SDKROOT`，使上游 Clang 能够找到系统头文件。
-
-### 已知现象：LLVM 22 的 loop vectorizer
-
-在 Apple M4 上，LLVM 22 默认开启的 loop vectorizer 会把当前手写 C 微核
-（`sgemm_full_blocked_8x8.c` / `sgemm_full_blocked_6x16.c`）向量化成寄存器压力
-极大的代码，导致大量 spill 到栈上，性能从约 100 GFLOPS 跌至约 15 GFLOPS。
-这并非实验脚本配置错误，而是 LLVM 22 对该代码风格的 heuristics 不佳。
-
-作为对照，给 LLVM 22 加上 `-fno-vectorize` 后，其标量代码性能与 Apple Clang
-基本持平。`run_compiler_comparison.py` 已将这一组配置（`llvm22_novec`）包含在内。
-
-## 清理
-
-```bash
-make clean
-```
-
-该命令会删除所有可执行文件与目标文件。脚本生成的结果文件与图片不会被
-`make clean` 删除；如需清理请手动删除。
-
-## 注意事项
-
-- 测试尺寸均为 tile 对齐（`64, 96, 128, ...`），阻塞核未实现对非对齐尺寸的 cleanup。
-- OpenBLAS 通过 `OPENBLAS_NUM_THREADS=1` 限制为单线程。
-- ACL 运行时会设置 `DYLD_LIBRARY_PATH` 指向 `ACL_BUILD`，以便动态加载器找到
-  `libarm_compute_<ISA>.dylib`。
-- 计时开始前会先与链接的 BLAS 库结果进行数值正确性校验。
+L3 另含独立对比实验（含 BLIS/ACL），见 `L3/README.md`。
