@@ -51,7 +51,7 @@ ACL_BUILD     := $(ACL_ROOT)/build_acl
 ACL_ISA       := armv8-a
 
 # ---------------------------------------------------------------------------
-# Kernel source location
+# Kernel source location (per-level Makefiles override this)
 # ---------------------------------------------------------------------------
-
-SRC_DIR       := ../../corpus/compiler/sources/L3/3_full_kernel
+#
+# SRC_DIR is defined in each level's Makefile before including this file.

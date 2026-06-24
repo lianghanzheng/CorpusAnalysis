@@ -4,7 +4,9 @@
 # read from config.mk.  Copy config.mk.example to config.mk and edit it before
 # building on a new machine / platform.
 
-include config.mk
+SRC_DIR := ../../../corpus/compiler/sources/L3/3_full_kernel
+
+include ../config.mk
 
 OUR_SRCS := $(SRC_DIR)/sgemm_full_naive.c \
             $(SRC_DIR)/sgemm_full_tiled.c \

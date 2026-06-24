@@ -50,9 +50,12 @@ def _expand_make_var(text, name, value):
     return re.sub(rf"\$\(\s*{name}\s*\)", value, text)
 
 
+CONFIG_MK = BENCH_DIR.parent / "config.mk"
+
+
 def _read_config_var(name):
     """Read a variable assignment from config.mk."""
-    config = (BENCH_DIR / "config.mk").read_text()
+    config = CONFIG_MK.read_text()
     m = re.search(rf"{name}\s*:=\s*(.+)", config)
     return m.group(1).strip() if m else ""
 
