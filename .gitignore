@@ -6,5 +6,6 @@ __pycache__/
 annoted_corpus/*.json
 output/*
 Exp*/data/*
+.DS_STORE
 
 .claude
