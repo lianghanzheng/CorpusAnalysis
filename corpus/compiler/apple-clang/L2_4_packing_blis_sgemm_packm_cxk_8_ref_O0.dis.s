@@ -45,7 +45,7 @@ Disassembly of section .text:
       98: 14000001     	b	0x9c <bli_spackm_cxk_8_ref+0x9c>
       9c: f9400fe8     	ldr	x8, [sp, #0x18]
       a0: f94003e9     	ldr	x9, [sp]
-      a4: f94023ea     	ldr	x10, [sp, #0x40]
+      a4: f94027ea     	ldr	x10, [sp, #0x48]
       a8: 9b0a7d29     	mul	x9, x9, x10
       ac: bc697900     	ldr	s0, [x8, x9, lsl #2]
       b0: f9400be8     	ldr	x8, [sp, #0x10]
