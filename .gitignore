@@ -4,8 +4,11 @@ __pycache__/
 *.pyc
 *.pyo
 annoted_corpus/*.json
+corpus/compiler/*
+!corpus/compiler/sources/
 output/*
 Exp*/data/*
+draft
 .DS_STORE
 
 .claude

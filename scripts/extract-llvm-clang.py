@@ -36,9 +36,17 @@ VARIANTS = [
     ("O2", ["-O2"]),
     ("O3", ["-O3"]),
     (
+        "O3_novec",
+        [
+            "-O3",
+            "-fno-vectorize",
+        ],
+    ),
+    (
         "O3_aggressive",
         [
             "-O3",
+            "-ffast-math",
             "-mllvm", "-unroll-threshold=2000",
             "-mllvm", "-aarch64-enable-ldst-opt",
             "-mllvm", "-enable-loop-distribute",

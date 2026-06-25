@@ -121,16 +121,24 @@ corpus/compiler/sources/
 ## 7. 编译器配置
 
 语料库通过 `scripts/extract-apple-clang.py` 和 `scripts/extract-llvm-clang.py`
-构建。每个源文件在四个优化级别下编译后反汇编：
+构建。每个源文件在多个优化变体下编译后反汇编：
 
-| 变体 | 标志 |
-|------|------|
-| `O0` | `-O0` |
-| `O2` | `-O2` |
-| `O3` | `-O3` |
-| `O3_aggressive` | `-O3 -ffast-math -funroll-loops -mllvm -unroll-threshold=2000` |
+| 变体 | LLVM Clang 标志 | Apple Clang 标志 | 说明 |
+|------|----------------|-----------------|------|
+| `O0` | `-O0` | `-O0` | 零优化 |
+| `O2` | `-O2` | `-O2` | 标准优化 |
+| `O3` | `-O3` | `-O3` | 激进优化 |
+| `O3_novec` | `-O3 -fno-vectorize` | 不支持（无此问题） | 禁用自动向量化，仅 LLVM。用于对比编译器是否尊重手工分块结构 |
+| `O3_aggressive` | `-O3 -ffast-math` + LLVM 调整参数 | `-O3 -ffast-math -funroll-loops` + LLVM 调整参数 | 极限优化 |
 
 所有变体共用：`-target aarch64-linux-gnu -march=armv8-a+simd -c`。
+
+> **关于 `O3_novec`**：benchmark 显示 LLVM 22 的 loop vectorizer 对已手动分块的 L3 源码
+> （如 `sgemm_full_blocked_8x8.c`）产生反向效果——试图对已分块的内核重新向量化导致
+> 寄存器压力过大和大量 spill，性能从 ~100 GFLOPS 跌至 ~15 GFLOPS（见
+> `benchmarks/sgemm/L3/README.md`）。加入 `-fno-vectorize` 后性能恢复至与 Apple Clang
+> 持平。该变体在语料库语言学研究中用于捕捉"编译器尊重程序员已编码的结构知识"与
+> "编译器试图自行重新发现结构"两种行为模式之间的差异。
 
 编译器版本和目标三元组记录在 `COMPILER_VERSIONS.md` 中。
 
