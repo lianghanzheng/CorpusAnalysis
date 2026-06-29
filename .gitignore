@@ -6,6 +6,7 @@ __pycache__/
 annoted_corpus/*.json
 corpus/compiler/*
 !corpus/compiler/sources/
+corpus/expert/*
 output/*
 Exp*/data/*
 draft
