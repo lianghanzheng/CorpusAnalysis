@@ -83,7 +83,7 @@ toolchains:
         flags: ["-O0"]
 
   gcc-macho:
-    out_dir: "corpus/compiler/gcc"
+    out_dir: "corpus/compiler/gcc-macho"
     compiler: "gcc-16"
     variants:
       - name: O2
