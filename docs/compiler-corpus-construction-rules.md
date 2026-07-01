@@ -120,8 +120,8 @@ corpus/compiler/sources/
 
 ## 7. 编译器配置
 
-语料库通过 `scripts/extract-apple-clang.py` 和 `scripts/extract-llvm-clang.py`
-构建。每个源文件在多个优化变体下编译后反汇编：
+语料库通过 `scripts/extract-compiler/extract-apple-clang.py` 和
+`scripts/extract-compiler/extract-llvm-clang.py` 构建。每个源文件在多个优化变体下编译后反汇编：
 
 | 变体 | LLVM Clang 标志 | Apple Clang 标志 | 说明 |
 |------|----------------|-----------------|------|
