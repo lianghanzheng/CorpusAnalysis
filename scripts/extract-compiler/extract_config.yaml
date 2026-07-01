@@ -1,0 +1,96 @@
+# Shared configuration for compiler corpus extraction scripts.
+# Target triples are intentionally kept hard-coded in each script.
+
+common:
+  # Path to optional LLVM environment file (sourced before running clang/llvm tools).
+  llvm_env: "~/envs/llvm22.sh"
+
+  # Source directory for compiler-generated corpus.
+  src_dir: "corpus/compiler/sources"
+
+  # Default architecture flag passed to all compiler toolchains.
+  arch: "armv8-a+simd"
+
+  # Temporary object file used during compile-then-disassemble.
+  tmp_obj: "/tmp/c.o"
+
+  # Disassembler command. All toolchains now use the system objdump.
+  objdump: ["objdump", "-d"]
+
+  # Template for output file names: {stem}_{variant}.dis.s
+  output_name_template: "{stem}_{variant}.dis.s"
+
+  # How to derive a stem from a source file path relative to src_dir:
+  # replace directory separators with underscores and strip .c/.cpp suffixes.
+  stem_transform:
+    sep_replace: "_"
+    strip_suffixes: [".c", ".cpp"]
+
+# Toolchain-specific settings. Each entry corresponds to one extraction script.
+toolchains:
+  apple-clang:
+    out_dir: "corpus/compiler/apple-clang"
+    compiler: "clang"
+    variants:
+      - name: O2
+        flags: ["-O2"]
+      - name: O3
+        flags: ["-O3"]
+      - name: O3_novec
+        flags:
+          - "-O3"
+          - "-fno-vectorize"
+      - name: O0
+        flags: ["-O0"]
+
+  apple-clang-macho:
+    out_dir: "corpus/compiler/apple-clang-macho"
+    compiler: "clang"
+    variants:
+      - name: O2
+        flags: ["-O2"]
+      - name: O3
+        flags: ["-O3"]
+      - name: O3_novec
+        flags: ["-O3", "-fno-vectorize"]
+      - name: O0
+        flags: ["-O0"]
+
+  llvm-clang:
+    out_dir: "corpus/compiler/llvm-clang"
+    compiler: "clang"
+    variants:
+      - name: O2
+        flags: ["-O2"]
+      - name: O3
+        flags: ["-O3"]
+      - name: O3_novec
+        flags: ["-O3", "-fno-vectorize"]
+      - name: O0
+        flags: ["-O0"]
+
+  llvm-clang-macho:
+    out_dir: "corpus/compiler/llvm-clang-macho"
+    compiler: "clang"
+    variants:
+      - name: O2
+        flags: ["-O2"]
+      - name: O3
+        flags: ["-O3"]
+      - name: O3_novec
+        flags: ["-O3", "-fno-vectorize"]
+      - name: O0
+        flags: ["-O0"]
+
+  gcc-macho:
+    out_dir: "corpus/compiler/gcc"
+    compiler: "gcc-16"
+    variants:
+      - name: O2
+        flags: ["-O2"]
+      - name: O3
+        flags: ["-O3"]
+      - name: O3_novec
+        flags: ["-O3", "-fno-tree-vectorize"]
+      - name: O0
+        flags: ["-O0"]
