@@ -46,51 +46,62 @@ toolchains:
   apple-clang-macho:
     out_dir: "corpus/compiler/apple-clang-macho"
     compiler: "/usr/bin/clang"
+    cpu: "apple-m4"
     variants:
-      - name: O2
-        flags: ["-O2"]
-      - name: O3
-        flags: ["-O3"]
-      - name: O3_novec
-        flags: ["-O3", "-fno-vectorize"]
       - name: O0
         flags: ["-O0"]
+      - name: O2_novec
+        flags: ["-O2", "-fno-vectorize"]
+      - name: O3_fast_novec
+        flags: ["-O3", "-ffast-math", "-fno-vectorize"]
+      - name: O2
+        flags: ["-O2"]
+      - name: O3_fast
+        flags: ["-O3", "-ffast-math"]
 
   llvm-clang:
     out_dir: "corpus/compiler/llvm-clang"
     compiler: "clang"
     variants:
+      - name: O0
+        flags: ["-O0"]
+      - name: O2_novec
+        flags: ["-O2", "-fno-vectorize"]
+      - name: O3_novec
+        flags: ["-O3", "-fno-vectorize"]
       - name: O2
         flags: ["-O2"]
       - name: O3
         flags: ["-O3"]
-      - name: O3_novec
-        flags: ["-O3", "-fno-vectorize"]
-      - name: O0
-        flags: ["-O0"]
 
   llvm-clang-macho:
     out_dir: "corpus/compiler/llvm-clang-macho"
     compiler: "clang"
+    cpu: "apple-m4"
     variants:
-      - name: O2
-        flags: ["-O2"]
-      - name: O3
-        flags: ["-O3"]
-      - name: O3_novec
-        flags: ["-O3", "-fno-vectorize"]
       - name: O0
         flags: ["-O0"]
+      - name: O2_novec
+        flags: ["-O2", "-fno-vectorize"]
+      - name: O3_fast_novec
+        flags: ["-O3", "-ffast-math", "-fno-vectorize"]
+      - name: O2
+        flags: ["-O2"]
+      - name: O3_fast
+        flags: ["-O3", "-ffast-math"]
 
   gcc-macho:
     out_dir: "corpus/compiler/gcc-macho"
     compiler: "gcc-16"
+    cpu: "apple-m4"
     variants:
-      - name: O2
-        flags: ["-O2"]
-      - name: O3
-        flags: ["-O3"]
-      - name: O3_novec
-        flags: ["-O3", "-fno-tree-vectorize"]
       - name: O0
         flags: ["-O0"]
+      - name: O2_novec
+        flags: ["-O2", "-fno-tree-vectorize"]
+      - name: O3_fast_novec
+        flags: ["-O3", "-ffast-math", "-fno-tree-vectorize"]
+      - name: O2
+        flags: ["-O2"]
+      - name: O3_fast
+        flags: ["-O3", "-ffast-math"]

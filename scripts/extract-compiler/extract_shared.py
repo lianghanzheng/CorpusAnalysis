@@ -144,7 +144,10 @@ def run_compiler_corpus(cfg: Dict[str, Any], target: Optional[str]) -> None:
     """
     src_dir = Path(cfg["src_dir"])
     out_dir = Path(cfg["out_dir"])
-    arch = cfg["arch"]
+    # A per-toolchain "cpu" setting takes precedence over the shared "arch"
+    # setting and is emitted as -mcpu=... instead of -march=....
+    cpu = cfg.get("cpu")
+    arch = cfg.get("arch")
     compiler_base = cfg["compiler"]
     tmp_obj = cfg["tmp_obj"]
     objdump_cmd = list(cfg["objdump"])
@@ -169,7 +172,12 @@ def run_compiler_corpus(cfg: Dict[str, Any], target: Optional[str]) -> None:
             compile_cmd: List[str] = [compiler]
             if target is not None:
                 compile_cmd.extend(["-target", target])
-            compile_cmd.extend(["-march=" + arch, *flags, "-c", str(src), "-o", tmp_obj])
+            if cpu is not None:
+                compile_cmd.extend(["-mcpu=" + cpu, *flags, "-c", str(src), "-o", tmp_obj])
+            elif arch is not None:
+                compile_cmd.extend(["-march=" + arch, *flags, "-c", str(src), "-o", tmp_obj])
+            else:
+                compile_cmd.extend([*flags, "-c", str(src), "-o", tmp_obj])
 
             if subprocess.run(compile_cmd).returncode != 0:
                 print(f"FAIL compile {stem} {name}", file=sys.stderr)
