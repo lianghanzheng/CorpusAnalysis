@@ -30,6 +30,8 @@ cp config.mk.example config.mk
 
 - `CC` / `CXX`：编译器（Apple Clang、上游 Clang、GCC 等）
 - `MCPU`：`-mcpu=` 取值，例如 `apple-m4`、`neoverse-v1`、`neoverse-n2`
+- `OPT`：优化级别，默认 `-O3`；可被 `run_ladder.py` 覆盖为 `-O0` / `-O2`
+- `FAST_MATH`：`-ffast-math` 开关，默认启用；可被覆盖为空字符串
 - `OPENBLAS_ROOT`、`BLIS_ROOT`、`ACL_ROOT`：三个库的源码/安装根目录
 - `BLIS_ARCH`：BLIS 目标架构子目录，例如 `arm64` 或 `armsve`
 - `ACL_BUILD` / `ACL_ISA`：ACL 构建目录与库文件名中的 ISA 后缀
@@ -68,7 +70,7 @@ python3 summarize.py
 
 ## 编译器对比实验
 
-对比不同编译器（Apple Clang、LLVM 22、以及带 `-fno-vectorize` 的 LLVM 22）
+本目录下的 `run_compiler_comparison.py` 对比不同编译器（Apple Clang、LLVM 22）
 编译出的 SGEMM 核性能。脚本对每个编译器配置只执行一次
 `make clean && make all`，然后依次运行三个二进制，因此总共编译三轮：
 
@@ -91,6 +93,13 @@ python3 plot_compiler_comparison.py compiler_comparison.csv -o compiler_comparis
 
 作为对照，给 LLVM 22 加上 `-fno-vectorize` 后，其标量代码性能与 Apple Clang
 基本持平。`run_compiler_comparison.py` 已将这一组配置（`llvm22_novec`）包含在内。
+
+### 与上层天梯实验的关系
+
+`benchmarks/sgemm/run_ladder.py` 目前执行更完整的 15 配置扫描
+（3 编译器 × 5 优化/向量化配置），覆盖 L0–L3 全部实现。本目录下的
+`run_compiler_comparison.py` 保持默认 `-O3 -ffast-math` 行为，用于与
+OpenBLAS / BLIS / ACL 做库级对比。
 
 ## 清理
 

@@ -16,7 +16,7 @@ CXX      := clang++
 #   AWS Graviton 2/3/4    : neoverse-n1 / neoverse-v1 / neoverse-v2
 #   Ampere Altra          : neoverse-n1
 #   Generic ARMv8-A       : generic
-MCPU     := neoverse-v1
+MCPU     ?= apple-m4
 
 # Extra flags appended to CFLAGS/CXXFLAGS.  Useful for toggling compiler
 # options on a per-invocation basis, e.g.:
@@ -24,8 +24,13 @@ MCPU     := neoverse-v1
 EXTRA_CFLAGS   ?=
 EXTRA_CXXFLAGS ?=
 
-CFLAGS   := -O3 -ffast-math -mcpu=$(MCPU) -std=c11 -Wall $(EXTRA_CFLAGS)
-CXXFLAGS := -O3 -ffast-math -mcpu=$(MCPU) -std=c++14 -Wall $(EXTRA_CXXFLAGS)
+# Optimization level and fast-math can be overridden per build (e.g. by
+# run_ladder.py).  -ffast-math is intentionally omitted for O0/O2 configs.
+OPT        ?= -O3
+FAST_MATH  ?= -ffast-math
+
+CFLAGS   := $(OPT) $(FAST_MATH) -mcpu=$(MCPU) -std=c11 -Wall $(EXTRA_CFLAGS)
+CXXFLAGS := $(OPT) $(FAST_MATH) -mcpu=$(MCPU) -std=c++14 -Wall $(EXTRA_CXXFLAGS)
 
 # ---------------------------------------------------------------------------
 # Dependency paths
