@@ -95,15 +95,24 @@ def make_output_name(stem: str, variant_name: str, cfg: Dict[str, Any]) -> str:
 # Compiler selection
 # ============================================================
 
+def _with_cpp_suffix(compiler: str, old_prefix: str, new_prefix: str) -> str:
+    """Return the C++ counterpart of a C compiler executable path."""
+    p = Path(compiler)
+    name = p.name
+    if name.startswith(old_prefix):
+        name = name.replace(old_prefix, new_prefix, 1)
+    return str(p.parent / name) if p.parent != Path(".") else name
+
+
 def resolve_compiler(compiler: str, src: Path) -> str:
     """Select the C++ compiler when the source is a .cpp file."""
-    if src.suffix == ".cpp":
-        if compiler == "clang":
-            return "clang++"
-        if compiler == "gcc-16":
-            return "g++-16"
-        if compiler.endswith("cc") and not compiler.endswith("++"):
-            return compiler + "++"
+    if src.suffix != ".cpp":
+        return compiler
+    name = Path(compiler).name
+    if name.startswith("clang"):
+        return _with_cpp_suffix(compiler, "clang", "clang++")
+    if name.startswith("gcc"):
+        return _with_cpp_suffix(compiler, "gcc", "g++")
     return compiler
 
 

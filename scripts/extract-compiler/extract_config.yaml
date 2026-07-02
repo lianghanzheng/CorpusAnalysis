@@ -30,7 +30,7 @@ common:
 toolchains:
   apple-clang:
     out_dir: "corpus/compiler/apple-clang"
-    compiler: "clang"
+    compiler: "/usr/bin/clang"
     variants:
       - name: O2
         flags: ["-O2"]
@@ -45,7 +45,7 @@ toolchains:
 
   apple-clang-macho:
     out_dir: "corpus/compiler/apple-clang-macho"
-    compiler: "clang"
+    compiler: "/usr/bin/clang"
     variants:
       - name: O2
         flags: ["-O2"]

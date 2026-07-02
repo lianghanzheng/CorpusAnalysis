@@ -11,14 +11,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from extract_shared import load_config, load_llvm_env, run_compiler_corpus
+from extract_shared import load_config, run_compiler_corpus
 
 # Hard-coded target triple for this script.
 TARGET = "aarch64-linux-gnu"
 
 
 def main() -> None:
-    load_llvm_env()
     cfg = load_config("apple-clang")
     run_compiler_corpus(cfg, target=TARGET)
 
